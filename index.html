@@ -3009,6 +3009,9 @@
         dashSearch: '',
         gateDate: getTodayISO(),
         gateSearch: '',
+        gateCountry: '',
+        gateState: '',
+        gateCity: '',
         gateHouse: '',
         gateFilter: 'todos',
         studentsSearch: '',
@@ -3533,6 +3536,9 @@
 
         const activeList = appData.students.filter(s => {
           if (s.status !== 'Ativo') return false;
+          if (state.gateCountry && s.pais !== state.gateCountry) return false;
+          if (state.gateState && s.estadoProvincia !== state.gateState) return false;
+          if (state.gateCity && s.cidade !== state.gateCity) return false;
           if (state.gateHouse && s.casaOracao !== state.gateHouse) return false;
           if (q) {
             const match =
@@ -3606,8 +3612,34 @@
         const today = getTodayISO();
         const selectedDate = state.gateDate || today;
         const activeAll = appData.students.filter(s => s.status === 'Ativo');
-        const activeScoped = state.gateHouse ? activeAll.filter(s => s.casaOracao === state.gateHouse) : activeAll;
-        const houses = Array.from(new Set(activeAll.map(s => s.casaOracao).filter(Boolean))).sort();
+
+        /* Opções em cascata: País -> Estado/Província -> Cidade -> Casa de Oração */
+        const statesSet = new Set();
+        const citiesSet = new Set();
+        const housesSet = new Set();
+
+        activeAll.forEach(s => {
+          if (state.gateCountry && s.pais !== state.gateCountry) return;
+          if (s.estadoProvincia) statesSet.add(s.estadoProvincia);
+          if (state.gateState && s.estadoProvincia !== state.gateState) return;
+          if (s.cidade) citiesSet.add(s.cidade);
+          if (state.gateCity && s.cidade !== state.gateCity) return;
+          if (s.casaOracao) housesSet.add(s.casaOracao);
+        });
+
+        const statesList = Array.from(statesSet).sort((a, b) => a.localeCompare(b));
+        const citiesList = Array.from(citiesSet).sort((a, b) => a.localeCompare(b));
+        const housesList = Array.from(housesSet).sort((a, b) => a.localeCompare(b));
+        const hasLocFilters = Boolean(state.gateCountry || state.gateState || state.gateCity || state.gateHouse);
+
+        const activeScoped = activeAll.filter(s => {
+          if (state.gateCountry && s.pais !== state.gateCountry) return false;
+          if (state.gateState && s.estadoProvincia !== state.gateState) return false;
+          if (state.gateCity && s.cidade !== state.gateCity) return false;
+          if (state.gateHouse && s.casaOracao !== state.gateHouse) return false;
+          return true;
+        });
+
         const dateRecords = appData.attendance.filter(a => a.date === selectedDate && activeScoped.some(s => s.id === a.studentId));
         const inClassCount = dateRecords.filter(a => !a.exitTime).length;
         const leftCount = dateRecords.filter(a => Boolean(a.exitTime)).length;
@@ -3645,20 +3677,57 @@
               '</div>' +
             '</div>' +
 
-            /* Filtros da Portaria (Busca, Casa de Oração e Status) */
+            /* Filtros em cascata por Localidade na Portaria */
             '<div class="card card-body">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">' +
+                '<strong style="font-size:14px;color:var(--text);">' + escapeHTML(t('secLoc')) + '</strong>' +
+                (hasLocFilters
+                  ? '<button type="button" class="btn btn-outline btn-sm" data-action="gate-clear">' + escapeHTML(t('clearFilters')) + '</button>'
+                  : '') +
+              '</div>' +
+              '<div class="cascade-grid" style="margin-bottom:14px;">' +
+                '<div>' +
+                  '<label class="label" for="gate-f-country">' + escapeHTML(t('country')) + '</label>' +
+                  '<select id="gate-f-country" class="select">' +
+                    '<option value="">' + escapeHTML(t('allCountries')) + '</option>' +
+                    COUNTRIES.map(c =>
+                      '<option value="' + escapeHTML(c.name) + '"' + (state.gateCountry === c.name ? ' selected' : '') + '>' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="label" for="gate-f-state">' + escapeHTML(t('stateProv')) + '</label>' +
+                  '<select id="gate-f-state" class="select">' +
+                    '<option value="">' + escapeHTML(t('all')) + '</option>' +
+                    statesList.map(st =>
+                      '<option value="' + escapeHTML(st) + '"' + (state.gateState === st ? ' selected' : '') + '>' + escapeHTML(st) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="label" for="gate-f-city">' + escapeHTML(t('city')) + '</label>' +
+                  '<select id="gate-f-city" class="select">' +
+                    '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                    citiesList.map(ct =>
+                      '<option value="' + escapeHTML(ct) + '"' + (state.gateCity === ct ? ' selected' : '') + '>' + escapeHTML(ct) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="label" for="gate-f-house">' + escapeHTML(t('prayerHouse')) + '</label>' +
+                  '<select id="gate-f-house" class="select">' +
+                    '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                    housesList.map(hs =>
+                      '<option value="' + escapeHTML(hs) + '"' + (state.gateHouse === hs ? ' selected' : '') + '>' + escapeHTML(hs) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+
               '<div class="filter-bar">' +
                 '<div class="apple-search" style="flex:1;min-width:220px;">' +
                   searchIconSVG +
                   '<input type="search" id="gate-search" value="' + escapeHTML(state.gateSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
-                '</div>' +
-                '<div style="min-width:190px;">' +
-                  '<select id="gate-f-house" class="select">' +
-                    '<option value="">' + escapeHTML(t('prayerHouse')) + ': ' + escapeHTML(t('allF')) + '</option>' +
-                    houses.map(h =>
-                      '<option value="' + escapeHTML(h) + '"' + (state.gateHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
-                    ).join('') +
-                  '</select>' +
                 '</div>' +
               '</div>' +
               '<div class="filter-pills">' +
@@ -5105,6 +5174,12 @@
         } else if (action === 'gate-today') {
           state.gateDate = getTodayISO();
           renderApp();
+        } else if (action === 'gate-clear') {
+          state.gateCountry = '';
+          state.gateState = '';
+          state.gateCity = '';
+          state.gateHouse = '';
+          renderApp();
         } else if (action === 'gate-filter') {
           state.gateFilter = btn.getAttribute('data-gf') || 'todos';
           renderApp();
@@ -5265,6 +5340,27 @@
         }
         if (id === 'gate-date') {
           state.gateDate = e.target.value || getTodayISO();
+          renderApp();
+          return;
+        }
+        if (id === 'gate-f-country') {
+          state.gateCountry = e.target.value;
+          state.gateState = '';
+          state.gateCity = '';
+          state.gateHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'gate-f-state') {
+          state.gateState = e.target.value;
+          state.gateCity = '';
+          state.gateHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'gate-f-city') {
+          state.gateCity = e.target.value;
+          state.gateHouse = '';
           renderApp();
           return;
         }
