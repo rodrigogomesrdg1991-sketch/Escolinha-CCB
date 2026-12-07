@@ -1080,10 +1080,6 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
           <span id="hdr-install-text">Instalar App</span>
         </button>
-        <button type="button" class="btn btn-outline btn-sm" data-action="open-backup" id="hdr-backup-btn" title="Backup &amp; Dados">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>Backup</span>
-        </button>
         <select id="lang-selector" class="lang-select" aria-label="Idioma / País"></select>
         <button type="button" class="btn btn-primary btn-sm" data-action="new-student" id="hdr-new-btn">+ Novo Aluno</button>
       </div>
@@ -1295,36 +1291,6 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" data-action="close-modal" id="md-cancel-btn">Cancelar</button>
         <button type="button" class="btn btn-danger" id="md-confirm-btn">Excluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: BACKUP E RESTAURAÇÃO (.JSON) -->
-  <div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box sm">
-      <div class="modal-header">
-        <h2 class="modal-title" id="mb-title">Backup &amp; Dados</h2>
-        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
-      </div>
-      <div class="modal-body stack" style="gap:16px;">
-        <div style="background:#f5f5f7;padding:14px;border-radius:14px;">
-          <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px;" id="mb-exp-title">Exportar Backup Completo</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="mb-exp-desc">
-            Baixe um arquivo .json com todos os alunos, histórico da portaria, progresso musical e catálogo de Casas de Oração.
-          </p>
-          <button type="button" class="btn btn-navy btn-sm" data-action="export-backup" id="mb-exp-btn">Baixar Backup (.json)</button>
-        </div>
-
-        <div style="background:var(--blue-light);border:1px solid var(--blue-border);padding:14px;border-radius:14px;">
-          <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px;" id="mb-imp-title">Importar / Restaurar Backup</div>
-          <p style="font-size:12px;color:var(--text-soft);margin-bottom:12px;" id="mb-imp-desc">
-            Selecione um arquivo .json exportado anteriormente para restaurar os dados e sincronizar com a nuvem.
-          </p>
-          <input type="file" id="backup-file-input" accept=".json,application/json" class="input" style="padding:8px;font-size:12px;background:#ffffff;" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" data-action="close-modal" id="mb-close-btn">Fechar</button>
       </div>
     </div>
   </div>
@@ -3467,14 +3433,6 @@
                 '<p class="page-sub">' + escapeHTML(t('globalSub')) + ' ' + formatDateBR(today) + '</p>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn btn-outline btn-sm" data-action="export-csv">' +
-                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>' +
-                  '<span>' + escapeHTML(t('exportExcel')) + '</span>' +
-                '</button>' +
-                '<button type="button" class="btn btn-soft btn-sm" data-action="gen-general-pdf">' +
-                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>' +
-                  '<span>' + escapeHTML(t('exportGeneralPdf')) + '</span>' +
-                '</button>' +
                 '<button type="button" class="btn btn-navy btn-sm" data-action="go-tab" data-tab-target="portaria">' + escapeHTML(t('openGateToday')) + '</button>' +
               '</div>' +
             '</div>' +
