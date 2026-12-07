@@ -159,6 +159,48 @@
       gap: 8px;
     }
 
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 980px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f5f5f7;
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .sync-badge.online .sync-dot { background: var(--green); }
+    .sync-badge.offline .sync-dot { background: var(--red); }
+
+    .session-footer {
+      max-width: 1120px;
+      margin: 0 auto 84px;
+      padding: 0 18px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .session-footer { margin-bottom: 24px; padding: 0 24px 12px; }
+    }
+
     .lang-select {
       padding: 7px 12px;
       border-radius: 980px;
@@ -938,6 +980,10 @@
       <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação Principal"></nav>
 
       <div class="header-actions">
+        <span id="cloud-status" class="sync-badge" title="Sincronização Colaborativa">
+          <span class="sync-dot"></span>
+          <span id="cloud-status-text">Conectando...</span>
+        </span>
         <select id="lang-selector" class="lang-select" aria-label="Idioma / País"></select>
         <button type="button" class="btn btn-primary btn-sm" data-action="new-student" id="hdr-new-btn">+ Novo Aluno</button>
       </div>
@@ -946,6 +992,12 @@
 
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="app-main" id="app-root"></main>
+
+  <!-- RODAPÉ DE SESSÃO COLABORATIVA -->
+  <footer class="session-footer" id="session-footer">
+    <span id="session-info">Modo colaborativo na nuvem</span>
+    <span id="session-uid" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"></span>
+  </footer>
 
   <!-- NAVEGAÇÃO INFERIOR MOBILE -->
   <nav class="mobile-nav" id="mobile-nav" aria-label="Navegação Mobile"></nav>
@@ -1149,17 +1201,24 @@
   <!-- NOTIFICAÇÃO TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     (function () {
       'use strict';
 
       /* =========================================================
          1. CONSTANTES GLOBAIS (PAÍSES, IDIOMAS, BASES GEOGRÁFICAS)
       ========================================================== */
-      const STORAGE_DATA_KEY = 'ccb_escolinha_v4_data';
-      const STORAGE_CATALOG_KEY = 'ccb_escolinha_v4_catalog';
-      const STORAGE_LANG_KEY = 'ccb_escolinha_v4_lang';
       const ADD_NEW_VAL = '__ADD_NEW__';
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let hasSeededCloud = false;
+      let methodSaveTimer = null;
 
       const COUNTRIES = [
         { code: 'BR', name: 'Brasil', flag: '🇧🇷', lang: 'pt' },
@@ -2412,7 +2471,6 @@
         if (!cur || typeof cur !== 'object') {
           catalog.leadersByCasa[casaKey] = { regionais: [], locais: [], instrutores: [] };
         } else {
-          // Garante que cada lista seja um array válido e migra chaves antigas se existirem
           if (!Array.isArray(cur.regionais)) {
             cur.regionais = Array.isArray(cur.regional) ? cur.regional.slice() : (Array.isArray(cur.regionals) ? cur.regionals.slice() : []);
           }
@@ -2461,18 +2519,228 @@
         }
       }
 
-      let appData = loadData();
-      let catalog = loadCatalog();
+      function mergeCatalogData(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        if (remote.states && typeof remote.states === 'object') {
+          Object.keys(remote.states).forEach(k => {
+            if (!Array.isArray(catalog.states[k])) catalog.states[k] = [];
+            (Array.isArray(remote.states[k]) ? remote.states[k] : []).forEach(v => addUnique(catalog.states[k], v));
+          });
+        }
+        if (remote.cities && typeof remote.cities === 'object') {
+          Object.keys(remote.cities).forEach(k => {
+            if (!Array.isArray(catalog.cities[k])) catalog.cities[k] = [];
+            (Array.isArray(remote.cities[k]) ? remote.cities[k] : []).forEach(v => addUnique(catalog.cities[k], v));
+          });
+        }
+        if (remote.houses && typeof remote.houses === 'object') {
+          Object.keys(remote.houses).forEach(k => {
+            if (!Array.isArray(catalog.houses[k])) catalog.houses[k] = [];
+            (Array.isArray(remote.houses[k]) ? remote.houses[k] : []).forEach(v => addUnique(catalog.houses[k], v));
+          });
+        }
+        if (remote.leadersByCasa && typeof remote.leadersByCasa === 'object') {
+          Object.keys(remote.leadersByCasa).forEach(ck => {
+            const bucket = ensureCasaLeadersBucket(ck);
+            const r = remote.leadersByCasa[ck] || {};
+            (Array.isArray(r.regionais) ? r.regionais : []).forEach(v => addUnique(bucket.regionais, v));
+            (Array.isArray(r.locais) ? r.locais : []).forEach(v => addUnique(bucket.locais, v));
+            (Array.isArray(r.instrutores) ? r.instrutores : []).forEach(v => addUnique(bucket.instrutores, v));
+          });
+        }
+        if (Array.isArray(remote.instruments)) {
+          remote.instruments.forEach(v => addUnique(catalog.instruments, v));
+        }
+      }
+
+      /* =========================================================
+         3B. SINCRONIZAÇÃO COLABORATIVA NA NUVEM (TEMPO REAL)
+      ========================================================== */
+      function setCloudStatus(mode, text) {
+        const badge = document.getElementById('cloud-status');
+        const lbl = document.getElementById('cloud-status-text');
+        if (!badge || !lbl) return;
+        badge.classList.remove('online', 'offline');
+        if (mode === 'online') badge.classList.add('online');
+        else if (mode === 'offline') badge.classList.add('offline');
+        lbl.textContent = text;
+      }
+
+      async function saveStudentCloud(student) {
+        if (!db || !currentUser || !student || !student.id) return;
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', student.id), student);
+        } catch (err) {
+          console.error('Erro ao salvar aluno na nuvem:', err);
+        }
+      }
+
+      async function deleteStudentCloud(studentId) {
+        if (!db || !currentUser || !studentId) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId));
+        } catch (err) {
+          console.error('Erro ao excluir aluno na nuvem:', err);
+        }
+      }
+
+      async function saveAttendanceCloud(rec) {
+        if (!db || !currentUser || !rec || !rec.id) return;
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'attendance', rec.id), rec);
+        } catch (err) {
+          console.error('Erro ao salvar portaria na nuvem:', err);
+        }
+      }
+
+      async function deleteAttendanceCloud(attId) {
+        if (!db || !currentUser || !attId) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'attendance', attId));
+        } catch (err) {
+          console.error('Erro ao excluir portaria na nuvem:', err);
+        }
+      }
+
+      async function saveCatalogCloud() {
+        if (!db || !currentUser) return;
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'catalog', 'global'), catalog, { merge: true });
+        } catch (err) {
+          console.error('Erro ao salvar catálogo colaborativo:', err);
+        }
+      }
+
+      function safeRealtimeRender() {
+        const activeId = document.activeElement ? document.activeElement.id : '';
+        if (activeId === 'dash-search') {
+          const box = document.getElementById('dash-students-list');
+          if (box) box.innerHTML = renderDashStudentsHTML();
+          return;
+        }
+        if (activeId === 'dash-leader-search') {
+          const box = document.getElementById('dash-leadership-list');
+          if (box) box.innerHTML = renderDashLeadershipHTML(getScopedActiveStudents());
+          return;
+        }
+        if (activeId === 'stu-search') {
+          const box = document.getElementById('stu-list-container');
+          if (box) box.innerHTML = renderStudentsListHTML();
+          return;
+        }
+        if (activeId === 'hymn-search') {
+          const box = document.getElementById('hymn-grid-container');
+          if (box) box.innerHTML = renderHymnGridHTML(getStudentById(state.selectedStudentId));
+          return;
+        }
+        if (activeId === 'prog-method-name' || activeId === 'new-lesson-title' || activeId === 'new-lesson-obs') {
+          return;
+        }
+        const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.classList.contains('hidden'));
+        if (!anyModalOpen) {
+          renderApp();
+        }
+      }
+
+      async function initCloudSync() {
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+        if (!rawConfig) {
+          setCloudStatus('offline', 'Sessão local');
+          return;
+        }
+
+        try {
+          const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          // REGRA 3: Autenticar ANTES de qualquer operação na nuvem
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          currentUser = auth.currentUser;
+          if (!currentUser) {
+            setCloudStatus('offline', 'Sem conexão');
+            return;
+          }
+
+          setCloudStatus('online', 'Nuvem ativa');
+          const uidEl = document.getElementById('session-uid');
+          if (uidEl) uidEl.textContent = 'ID: ' + currentUser.uid;
+
+          // REGRA 1 e 2: Caminhos públicos colaborativos sem queries complexas
+          const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+          const attendanceCol = collection(db, 'artifacts', appId, 'public', 'data', 'attendance');
+          const catalogDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'catalog', 'global');
+
+          // Listener em tempo real: Catálogo Colaborativo (Casas de Oração, Cidades, Líderes, Instrumentos)
+          onSnapshot(catalogDocRef, function (snap) {
+            if (snap.exists()) {
+              mergeCatalogData(snap.data());
+            }
+          }, function (err) {
+            console.error('Erro no listener do catálogo:', err);
+          });
+
+          // Listener em tempo real: Alunos
+          onSnapshot(studentsCol, async function (snapshot) {
+            if (snapshot.empty && !hasSeededCloud) {
+              hasSeededCloud = true;
+              const seed = createSeedData();
+              seed.students.forEach(syncCatalogFromStudent);
+              await saveCatalogCloud();
+              for (const st of seed.students) {
+                await saveStudentCloud(st);
+              }
+              for (const att of seed.attendance) {
+                await saveAttendanceCloud(att);
+              }
+              return;
+            }
+            hasSeededCloud = true;
+            const list = [];
+            snapshot.forEach(docSnap => {
+              list.push(normalizeStudent(Object.assign({ id: docSnap.id }, docSnap.data())));
+            });
+            list.sort((a, b) => a.nome.localeCompare(b.nome));
+            appData.students = list;
+            appData.students.forEach(syncCatalogFromStudent);
+
+            if (!state.selectedStudentId || !getStudentById(state.selectedStudentId)) {
+              state.selectedStudentId = appData.students[0] ? appData.students[0].id : '';
+            }
+            safeRealtimeRender();
+          }, function (err) {
+            console.error('Erro no listener de alunos:', err);
+            setCloudStatus('offline', 'Erro de sincronia');
+          });
+
+          // Listener em tempo real: Portaria (Entrada e Saída)
+          onSnapshot(attendanceCol, function (snapshot) {
+            const list = [];
+            snapshot.forEach(docSnap => {
+              list.push(Object.assign({ id: docSnap.id }, docSnap.data()));
+            });
+            appData.attendance = list;
+            safeRealtimeRender();
+          }, function (err) {
+            console.error('Erro no listener de portaria:', err);
+          });
+        } catch (err) {
+          console.error('Erro ao inicializar sincronização na nuvem:', err);
+          setCloudStatus('offline', 'Sessão local');
+        }
+      }
+
+      let appData = createSeedData();
+      let catalog = { states: {}, cities: {}, houses: {}, leadersByCasa: {}, instruments: [] };
       appData.students.forEach(syncCatalogFromStudent);
-      saveCatalog();
 
       let currentCountryCode = 'BR';
-      try {
-        const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
-        if (savedLang && COUNTRIES.some(c => c.code === savedLang)) {
-          currentCountryCode = savedLang;
-        }
-      } catch (e) {}
 
       const state = {
         tab: 'inicio',
@@ -3885,16 +4153,18 @@
           const today = getTodayISO();
           const already = appData.attendance.find(a => a.studentId === id && a.date === today);
           if (!already) {
-            appData.attendance.push({
+            const newRec = {
               id: 'att_' + Date.now(),
               studentId: id,
               date: today,
               entryTime: getNowTime(),
               exitTime: '',
               pickedUpBy: ''
-            });
+            };
+            appData.attendance.push(newRec);
             s.diasPresentes = (s.diasPresentes || 0) + 1;
-            saveData();
+            saveAttendanceCloud(newRec);
+            saveStudentCloud(s);
             showToast(t('toastCheckIn'));
             renderApp();
           }
@@ -3909,7 +4179,7 @@
           const s = getStudentById(state.selectedStudentId);
           if (s) {
             s.theoryType = btn.getAttribute('data-tt');
-            saveData();
+            saveStudentCloud(s);
             renderApp();
           }
         } else if (action === 'toggle-theory') {
@@ -3919,14 +4189,14 @@
           const map = s.theoryType === 'MTS' ? s.mts : s.msa;
           if (map[num]) delete map[num];
           else map[num] = getTodayISO();
-          saveData();
+          saveStudentCloud(s);
           renderApp();
         } else if (action === 'del-lesson') {
           const s = getStudentById(state.selectedStudentId);
           if (!s) return;
           const lid = btn.getAttribute('data-lid');
           s.metodoLicoes = s.metodoLicoes.filter(l => l.id !== lid);
-          saveData();
+          saveStudentCloud(s);
           renderApp();
         } else if (action === 'toggle-lesson') {
           const s = getStudentById(state.selectedStudentId);
@@ -3935,7 +4205,7 @@
           const les = s.metodoLicoes.find(l => l.id === lid);
           if (les) {
             les.done = !les.done;
-            saveData();
+            saveStudentCloud(s);
             renderApp();
           }
         } else if (action === 'save-method-name') {
@@ -3943,7 +4213,7 @@
           const inp = document.getElementById('prog-method-name');
           if (s && inp) {
             s.metodoNome = inp.value.trim();
-            saveData();
+            saveStudentCloud(s);
             showToast(t('toastSaved'));
           }
         } else if (action === 'hymn-filter') {
@@ -3957,7 +4227,7 @@
           const next = (cur + 1) % 3;
           if (next === 0) delete s.hinos[n];
           else s.hinos[n] = next;
-          saveData();
+          saveStudentCloud(s);
           renderApp();
         }
       });
@@ -3965,13 +4235,16 @@
       /* Confirmação de Exclusão */
       document.getElementById('md-confirm-btn').addEventListener('click', function () {
         if (!state.deleteTargetId) return;
-        appData.students = appData.students.filter(s => s.id !== state.deleteTargetId);
-        appData.attendance = appData.attendance.filter(a => a.studentId !== state.deleteTargetId);
-        if (state.selectedStudentId === state.deleteTargetId) {
+        const targetId = state.deleteTargetId;
+        const relatedAtt = appData.attendance.filter(a => a.studentId === targetId);
+        appData.students = appData.students.filter(s => s.id !== targetId);
+        appData.attendance = appData.attendance.filter(a => a.studentId !== targetId);
+        if (state.selectedStudentId === targetId) {
           state.selectedStudentId = appData.students[0] ? appData.students[0].id : '';
         }
         state.deleteTargetId = '';
-        saveData();
+        deleteStudentCloud(targetId);
+        relatedAtt.forEach(a => deleteAttendanceCloud(a.id));
         closeAllModals();
         showToast(t('toastDeleted'));
         renderApp();
@@ -3983,7 +4256,6 @@
 
         if (id === 'lang-selector') {
           currentCountryCode = e.target.value;
-          try { localStorage.setItem(STORAGE_LANG_KEY, currentCountryCode); } catch (err) {}
           renderApp();
           return;
         }
@@ -4112,7 +4384,8 @@
           const s = getStudentById(state.selectedStudentId);
           if (s) {
             s.metodoNome = e.target.value;
-            saveData();
+            clearTimeout(methodSaveTimer);
+            methodSaveTimer = setTimeout(() => saveStudentCloud(s), 600);
           }
           return;
         }
@@ -4165,8 +4438,8 @@
           }
 
           syncCatalogFromStudent(savedStudent);
-          saveCatalog();
-          saveData();
+          saveCatalogCloud();
+          saveStudentCloud(savedStudent);
           closeAllModals();
           showToast(t('toastSaved'));
           renderApp();
@@ -4181,7 +4454,7 @@
           if (rec && picked) {
             rec.exitTime = getNowTime();
             rec.pickedUpBy = picked;
-            saveData();
+            saveAttendanceCloud(rec);
             closeAllModals();
             showToast(t('toastCheckOut'));
             renderApp();
@@ -4205,7 +4478,7 @@
             data,
             done: false
           });
-          saveData();
+          saveStudentCloud(s);
           showToast(t('toastLessonAdded'));
           renderApp();
           return;
@@ -4214,6 +4487,7 @@
 
       /* Inicialização */
       renderApp();
+      initCloudSync();
     })();
   </script>
 </body>
