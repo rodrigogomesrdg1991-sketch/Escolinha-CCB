@@ -1523,7 +1523,22 @@
           toastUndoCheckIn: 'Entrada desfeita.',
           toastBackupExported: 'Backup exportado com sucesso!',
           toastBackupImported: 'Backup restaurado com sucesso!',
-          toastBackupInvalid: 'Arquivo de backup inválido.'
+          toastBackupInvalid: 'Arquivo de backup inválido.',
+          exportGeneralPdf: 'Relatório Geral (PDF)',
+          exportExcel: 'Planilha (Excel)',
+          reportTitle: 'Relatório Geral — Encarregados',
+          reportScope: 'Escopo',
+          reportSummary: 'Resumo Geral',
+          reportOrchestra: 'Distribuição por Naipe e Instrumento (Ativos)',
+          reportStages: 'Estágio na Orquestra (Ativos)',
+          reportAvgHymns: 'Média de Hinos Aprovados',
+          reportAvgTheory: 'Média Teoria (MSA/MTS)',
+          reportPlayingRehearsal: 'Tocando nos Ensaios',
+          reportPlayingRjm: 'Tocando na RJM',
+          reportPlayingService: 'Tocando no Culto Oficial',
+          reportStudentsList: 'Relação de Alunos',
+          toastGeneralPdfReady: 'Relatório Geral em PDF baixado!',
+          toastCsvReady: 'Planilha Excel/CSV baixada!'
         },
         es: {
           appTitle: 'Escuela de Música CCB',
@@ -1655,7 +1670,22 @@
           toastUndoCheckIn: 'Entrada deshecha.',
           toastBackupExported: '¡Respaldo exportado!',
           toastBackupImported: '¡Respaldo restaurado!',
-          toastBackupInvalid: 'Archivo de respaldo inválido.'
+          toastBackupInvalid: 'Archivo de respaldo inválido.',
+          exportGeneralPdf: 'Informe General (PDF)',
+          exportExcel: 'Planilla (Excel)',
+          reportTitle: 'Informe General — Encargados',
+          reportScope: 'Alcance',
+          reportSummary: 'Resumen General',
+          reportOrchestra: 'Distribución por Familia e Instrumento (Activos)',
+          reportStages: 'Etapa en la Orquesta (Activos)',
+          reportAvgHymns: 'Promedio de Himnos Aprobados',
+          reportAvgTheory: 'Promedio Teoría (MSA/MTS)',
+          reportPlayingRehearsal: 'Tocando en Ensayos',
+          reportPlayingRjm: 'Tocando en RJM',
+          reportPlayingService: 'Tocando en Culto Oficial',
+          reportStudentsList: 'Lista de Alumnos',
+          toastGeneralPdfReady: '¡Informe General en PDF descargado!',
+          toastCsvReady: '¡Planilla Excel/CSV descargada!'
         },
         fr: {
           appTitle: 'École de Musique CCB',
@@ -2150,7 +2180,22 @@
           toastUndoCheckIn: 'Check-in undone.',
           toastBackupExported: 'Backup exported!',
           toastBackupImported: 'Backup restored!',
-          toastBackupInvalid: 'Invalid backup file.'
+          toastBackupInvalid: 'Invalid backup file.',
+          exportGeneralPdf: 'General Report (PDF)',
+          exportExcel: 'Spreadsheet (Excel)',
+          reportTitle: 'General Report — Overseers',
+          reportScope: 'Scope',
+          reportSummary: 'General Summary',
+          reportOrchestra: 'Orchestra Sections & Instruments (Active)',
+          reportStages: 'Orchestra Milestones (Active)',
+          reportAvgHymns: 'Avg. Approved Hymns',
+          reportAvgTheory: 'Avg. Theory Progress',
+          reportPlayingRehearsal: 'Playing in Rehearsals',
+          reportPlayingRjm: 'Playing in Youth Service',
+          reportPlayingService: 'Playing in Official Service',
+          reportStudentsList: 'Student Roster',
+          toastGeneralPdfReady: 'General PDF Report downloaded!',
+          toastCsvReady: 'Excel/CSV Spreadsheet downloaded!'
         },
         ja: {
           appTitle: 'CCB 音楽教室',
@@ -3158,7 +3203,17 @@
                 '<h1 class="page-title">' + escapeHTML(t('globalPanel')) + '</h1>' +
                 '<p class="page-sub">' + escapeHTML(t('globalSub')) + ' ' + formatDateBR(today) + '</p>' +
               '</div>' +
-              '<button type="button" class="btn btn-navy" data-action="go-tab" data-tab-target="portaria">' + escapeHTML(t('openGateToday')) + '</button>' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="export-csv">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>' +
+                  '<span>' + escapeHTML(t('exportExcel')) + '</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-soft btn-sm" data-action="gen-general-pdf">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>' +
+                  '<span>' + escapeHTML(t('exportGeneralPdf')) + '</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-navy btn-sm" data-action="go-tab" data-tab-target="portaria">' + escapeHTML(t('openGateToday')) + '</button>' +
+              '</div>' +
             '</div>' +
 
             /* 4 KPIs Minimalistas */
@@ -4365,6 +4420,315 @@
       }
 
       /* =========================================================
+         12B. RELATÓRIO GERAL PARA ENCARREGADOS (PDF E PLANILHA CSV)
+      ========================================================== */
+      function getInstrumentNaipe(instrumento) {
+        const clean = (instrumento || '').trim().toLowerCase();
+        for (let i = 0; i < INSTRUMENT_GROUPS.length; i++) {
+          const g = INSTRUMENT_GROUPS[i];
+          if (g.items.some(it => it.toLowerCase() === clean)) {
+            return g.label;
+          }
+        }
+        return 'Outros';
+      }
+
+      function getScopedAllStudents() {
+        return appData.students.filter(s => {
+          if (state.dashCountry && s.pais !== state.dashCountry) return false;
+          if (state.dashState && s.estadoProvincia !== state.dashState) return false;
+          if (state.dashCity && s.cidade !== state.dashCity) return false;
+          if (state.dashHouse && s.casaOracao !== state.dashHouse) return false;
+          return true;
+        });
+      }
+
+      function getScopeLabel() {
+        const parts = [state.dashCountry, state.dashState, state.dashCity, state.dashHouse].filter(Boolean);
+        return parts.length ? parts.join(' > ') : t('allCountries');
+      }
+
+      function generateGeneralPDF() {
+        const scopedAll = getScopedAllStudents();
+        const scopedActive = scopedAll.filter(s => s.status === 'Ativo');
+        const officialCount = scopedAll.filter(s => s.status === 'Oficializado').length;
+        const awayCount = scopedAll.filter(s => s.status === 'Afastado').length;
+        const scopeLabel = getScopeLabel();
+
+        const avgHymns = scopedActive.length
+          ? Math.round(scopedActive.reduce((sum, s) => sum + getHymnStats(s).approved, 0) / scopedActive.length)
+          : 0;
+        const avgTheory = scopedActive.length
+          ? Math.round(scopedActive.reduce((sum, s) => sum + getTheoryStats(s).pct, 0) / scopedActive.length)
+          : 0;
+
+        const playRehearsal = scopedActive.filter(s => Boolean(s.inicioEnsaios)).length;
+        const playRjm = scopedActive.filter(s => Boolean(s.inicioRJM)).length;
+        const playService = scopedActive.filter(s => Boolean(s.inicioCulto)).length;
+        const minorsCount = scopedActive.filter(s => {
+          const age = calculateAge(s.dataNascimento);
+          return age !== null && age < 18;
+        }).length;
+
+        /* Agrupamento por Naipe e Instrumento (Ativos) */
+        const naipeOrder = ['Cordas', 'Madeiras', 'Metais', 'Teclas', 'Outros'];
+        const byNaipe = {};
+        naipeOrder.forEach(n => { byNaipe[n] = { total: 0, instruments: {} }; });
+        scopedActive.forEach(s => {
+          const n = getInstrumentNaipe(s.instrumento);
+          const inst = (s.instrumento || 'Não informado').trim();
+          byNaipe[n].total += 1;
+          byNaipe[n].instruments[inst] = (byNaipe[n].instruments[inst] || 0) + 1;
+        });
+
+        const regList = countByField(scopedActive, 'encarregadoRegional', '');
+        const locList = countByField(scopedActive, 'encarregadoLocal', '');
+        const insList = countByField(scopedActive, 'instrutor', '');
+
+        const hasJsPDF = window.jspdf && typeof window.jspdf.jsPDF === 'function';
+        if (!hasJsPDF) {
+          const sheet = document.getElementById('print-sheet');
+          sheet.innerHTML =
+            '<h1>' + escapeHTML(t('reportTitle')) + ' — ' + escapeHTML(t('appTitle')) + '</h1>' +
+            '<p><strong>' + escapeHTML(t('reportScope')) + ':</strong> ' + escapeHTML(scopeLabel) + ' | <strong>' + formatDateBR(getTodayISO()) + '</strong></p>' +
+            '<h2>' + escapeHTML(t('reportSummary')) + '</h2>' +
+            '<p>Total: ' + scopedAll.length + ' | ' + escapeHTML(t('statusActive')) + ': ' + scopedActive.length + ' | ' + escapeHTML(t('statusOfficial')) + ': ' + officialCount + ' | ' + escapeHTML(t('statusAway')) + ': ' + awayCount + '</p>' +
+            '<p>' + escapeHTML(t('reportAvgHymns')) + ': ' + avgHymns + '/480 | ' + escapeHTML(t('reportAvgTheory')) + ': ' + avgTheory + '%</p>' +
+            '<h2>' + escapeHTML(t('reportStages')) + '</h2>' +
+            '<p>' + escapeHTML(t('reportPlayingRehearsal')) + ': ' + playRehearsal + ' | ' + escapeHTML(t('reportPlayingRjm')) + ': ' + playRjm + ' | ' + escapeHTML(t('reportPlayingService')) + ': ' + playService + ' | ' + escapeHTML(t('minor')) + ': ' + minorsCount + '</p>' +
+            '<h2>' + escapeHTML(t('reportOrchestra')) + '</h2>' +
+            naipeOrder.filter(n => byNaipe[n].total > 0).map(n => {
+              const det = Object.entries(byNaipe[n].instruments).map(([k, v]) => k + ' (' + v + ')').join(', ');
+              return '<p><strong>' + escapeHTML(n) + ' (' + byNaipe[n].total + '):</strong> ' + escapeHTML(det) + '</p>';
+            }).join('') +
+            '<h2>' + escapeHTML(t('reportStudentsList')) + ' (' + scopedAll.length + ')</h2>' +
+            scopedAll.map(s => {
+              const th = getTheoryStats(s);
+              const hy = getHymnStats(s);
+              return '<p>' + escapeHTML(s.nome) + ' — ' + escapeHTML(s.instrumento) + ' (' + escapeHTML(s.casaOracao || '—') + ') | ' + escapeHTML(translateStatus(s.status)) + ' | ' + th.type + ' ' + th.pct + '% | ' + hy.approved + '/480 ' + escapeHTML(t('hymns')) + '</p>';
+            }).join('');
+          showToast(t('toastPdfPrint'));
+          window.print();
+          return;
+        }
+
+        try {
+          const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+          let y = 18;
+          const pageH = 280;
+
+          function checkPage(needed) {
+            if (y + needed > pageH) {
+              doc.addPage();
+              y = 18;
+            }
+          }
+
+          /* Cabeçalho */
+          doc.setFillColor(29, 29, 31);
+          doc.rect(0, 0, 210, 28, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(15);
+          doc.text(t('reportTitle') + ' — ' + t('appTitle'), 14, 13);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.text(t('reportScope') + ': ' + scopeLabel + '   |   ' + formatDateBR(getTodayISO()), 14, 21);
+
+          y = 36;
+          doc.setTextColor(29, 29, 31);
+
+          function section(title) {
+            checkPage(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(0, 113, 227);
+            doc.text(title.toUpperCase(), 14, y);
+            y += 2;
+            doc.setDrawColor(220, 220, 225);
+            doc.line(14, y, 196, y);
+            y += 6;
+            doc.setTextColor(29, 29, 31);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+          }
+
+          function addLine(txt, isBold) {
+            doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+            const lines = doc.splitTextToSize(String(txt), 182);
+            checkPage(lines.length * 4.8 + 2);
+            doc.text(lines, 14, y);
+            y += lines.length * 4.8 + 1.5;
+          }
+
+          /* 1. Resumo Geral */
+          section(t('reportSummary'));
+          addLine(
+            'Total: ' + scopedAll.length +
+            '   |   ' + t('statusActive') + ': ' + scopedActive.length +
+            '   |   ' + t('statusOfficial') + ': ' + officialCount +
+            '   |   ' + t('statusAway') + ': ' + awayCount,
+            true
+          );
+          addLine(
+            t('reportAvgHymns') + ': ' + avgHymns + '/480   |   ' +
+            t('reportAvgTheory') + ': ' + avgTheory + '%   |   ' +
+            t('minor') + ' (<18): ' + minorsCount
+          );
+
+          /* 2. Estágio na Orquestra */
+          y += 2;
+          section(t('reportStages'));
+          addLine(
+            t('reportPlayingRehearsal') + ': ' + playRehearsal +
+            '   |   ' + t('reportPlayingRjm') + ': ' + playRjm +
+            '   |   ' + t('reportPlayingService') + ': ' + playService
+          );
+
+          /* 3. Distribuição por Naipe e Instrumento */
+          y += 2;
+          section(t('reportOrchestra'));
+          const activeNaipes = naipeOrder.filter(n => byNaipe[n].total > 0);
+          if (!activeNaipes.length) {
+            addLine(t('noRecords'));
+          } else {
+            activeNaipes.forEach(n => {
+              const details = Object.entries(byNaipe[n].instruments)
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                .map(([inst, qty]) => inst + ' (' + qty + ')')
+                .join(', ');
+              addLine(n + ' [' + byNaipe[n].total + ']: ' + details);
+            });
+          }
+
+          /* 4. Liderança */
+          y += 2;
+          section(t('leadershipTitle'));
+          addLine(t('regionalOverseer') + ': ' + (regList.map(([k, v]) => k + ' (' + v + ')').join(', ') || '—'));
+          addLine(t('localOverseer') + ': ' + (locList.map(([k, v]) => k + ' (' + v + ')').join(', ') || '—'));
+          addLine(t('instructor') + ': ' + (insList.map(([k, v]) => k + ' (' + v + ')').join(', ') || '—'));
+
+          /* 5. Relação de Alunos */
+          y += 2;
+          section(t('reportStudentsList') + ' (' + scopedAll.length + ')');
+          if (!scopedAll.length) {
+            addLine(t('noRecords'));
+          } else {
+            scopedAll.slice().sort((a, b) => a.nome.localeCompare(b.nome)).forEach((s, idx) => {
+              const th = getTheoryStats(s);
+              const hy = getHymnStats(s);
+              const stages = [];
+              if (s.inicioEnsaios) stages.push('Ensaio');
+              if (s.inicioRJM) stages.push('RJM');
+              if (s.inicioCulto) stages.push('Culto');
+              if (s.dataOficializacao) stages.push('Ofic.');
+              addLine(
+                (idx + 1) + '. ' + s.nome + ' — ' + s.instrumento +
+                ' | ' + (s.casaOracao || '—') +
+                ' | ' + translateStatus(s.status) +
+                ' | ' + th.type + ' ' + th.pct + '%' +
+                ' | ' + t('hymns') + ': ' + hy.approved + '/480' +
+                ' | ' + t('presences') + ': ' + s.diasPresentes +
+                (stages.length ? ' | ' + stages.join('/') : '')
+              );
+            });
+          }
+
+          /* Numeração de páginas no rodapé */
+          const totalPages = doc.internal.getNumberOfPages();
+          for (let p = 1; p <= totalPages; p++) {
+            doc.setPage(p);
+            doc.setFontSize(8);
+            doc.setTextColor(134, 134, 139);
+            doc.text(t('appTitle') + ' — ' + formatDateBR(getTodayISO()), 14, 290);
+            doc.text(p + ' / ' + totalPages, 196, 290, { align: 'right' });
+          }
+
+          const safeScope = scopeLabel.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 32);
+          doc.save('Relatorio_Geral_CCB_' + safeScope + '_' + getTodayISO() + '.pdf');
+          showToast(t('toastGeneralPdfReady'));
+        } catch (err) {
+          console.error('Erro ao gerar Relatório Geral PDF:', err);
+          window.print();
+        }
+      }
+
+      function csvCell(val) {
+        const str = String(val == null ? '' : val).replace(/"/g, '""');
+        return '"' + str + '"';
+      }
+
+      function exportStudentsCSV() {
+        const scopedAll = getScopedAllStudents().slice().sort((a, b) => a.nome.localeCompare(b.nome));
+        const headers = [
+          'Nome', 'Status', 'Idade', 'Menor (<18)', 'Instrumento', 'Naipe',
+          'País', 'Estado/Província', 'Cidade', 'Casa de Oração',
+          'Encarregado Regional', 'Encarregado Local', 'Instrutor',
+          'Dias Presentes', 'Teoria', 'Progresso Teoria (%)',
+          'Método do Instrumento', 'Lições Concluídas', 'Total Lições',
+          'Hinos Aprovados', 'Hinos em Estudo',
+          'Início Escolinha', 'Batismo', 'Início Ensaios', 'Início RJM', 'Início Culto Oficial', 'Oficialização',
+          'Responsável', 'Telefone Responsável', 'Endereço Responsável'
+        ];
+
+        const rows = [headers.map(csvCell).join(';')];
+        scopedAll.forEach(s => {
+          const age = calculateAge(s.dataNascimento);
+          const isMinor = age !== null && age < 18;
+          const th = getTheoryStats(s);
+          const hy = getHymnStats(s);
+          const doneLessons = s.metodoLicoes.filter(l => Boolean(l.done)).length;
+
+          rows.push([
+            s.nome,
+            translateStatus(s.status),
+            age !== null ? age : '',
+            isMinor ? 'Sim' : 'Não',
+            s.instrumento,
+            getInstrumentNaipe(s.instrumento),
+            s.pais,
+            s.estadoProvincia,
+            s.cidade,
+            s.casaOracao,
+            s.encarregadoRegional,
+            s.encarregadoLocal,
+            s.instrutor,
+            s.diasPresentes,
+            th.type,
+            th.pct + '%',
+            s.metodoNome,
+            doneLessons,
+            s.metodoLicoes.length,
+            hy.approved,
+            hy.studying,
+            formatDateBR(s.dataInicio),
+            formatDateBR(s.dataBatismo),
+            formatDateBR(s.inicioEnsaios),
+            formatDateBR(s.inicioRJM),
+            formatDateBR(s.inicioCulto),
+            formatDateBR(s.dataOficializacao),
+            s.responsavelNome,
+            s.responsavelTelefone,
+            s.responsavelEndereco
+          ].map(csvCell).join(';'));
+        });
+
+        /* BOM UTF-8 (\uFEFF) garante acentuação perfeita ao abrir direto no Excel */
+        const csvContent = '\uFEFF' + rows.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeScope = getScopeLabel().replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 32);
+        a.href = url;
+        a.download = 'Planilha_Escolinha_CCB_' + safeScope + '_' + getTodayISO() + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(t('toastCsvReady'));
+      }
+
+      /* =========================================================
          13. EVENTOS (DELEGAÇÃO LIMPA)
       ========================================================== */
       document.addEventListener('click', function (e) {
@@ -4396,6 +4760,10 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (action === 'gen-pdf') {
           generateStudentPDF(id);
+        } else if (action === 'gen-general-pdf') {
+          generateGeneralPDF();
+        } else if (action === 'export-csv') {
+          exportStudentsCSV();
         } else if (action === 'close-modal') {
           closeAllModals();
         } else if (action === 'open-backup') {
