@@ -984,6 +984,10 @@
           <span class="sync-dot"></span>
           <span id="cloud-status-text">Conectando...</span>
         </span>
+        <button type="button" class="btn btn-outline btn-sm" data-action="open-backup" id="hdr-backup-btn" title="Backup &amp; Dados">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Backup</span>
+        </button>
         <select id="lang-selector" class="lang-select" aria-label="Idioma / País"></select>
         <button type="button" class="btn btn-primary btn-sm" data-action="new-student" id="hdr-new-btn">+ Novo Aluno</button>
       </div>
@@ -1167,6 +1171,10 @@
         <div id="mc-student-info" style="font-size:14px;color:var(--text-soft);"></div>
         <div id="mc-quick-resp" class="hidden"></div>
         <div>
+          <label class="label" for="mc-exit-time" id="lbl-exit-time">Horário de Saída</label>
+          <input type="time" id="mc-exit-time" class="input" required />
+        </div>
+        <div>
           <label class="label" for="mc-picked-by" id="lbl-picked-by">Quem buscou o aluno? *</label>
           <input type="text" id="mc-picked-by" class="input" required placeholder="Ex: Mãe, Pai, Próprio aluno..." />
         </div>
@@ -1191,6 +1199,36 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" data-action="close-modal" id="md-cancel-btn">Cancelar</button>
         <button type="button" class="btn btn-danger" id="md-confirm-btn">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP E RESTAURAÇÃO (.JSON) -->
+  <div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mb-title">Backup &amp; Dados</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <div class="modal-body stack" style="gap:16px;">
+        <div style="background:#f5f5f7;padding:14px;border-radius:14px;">
+          <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px;" id="mb-exp-title">Exportar Backup Completo</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="mb-exp-desc">
+            Baixe um arquivo .json com todos os alunos, histórico da portaria, progresso musical e catálogo de Casas de Oração.
+          </p>
+          <button type="button" class="btn btn-navy btn-sm" data-action="export-backup" id="mb-exp-btn">Baixar Backup (.json)</button>
+        </div>
+
+        <div style="background:var(--blue-light);border:1px solid var(--blue-border);padding:14px;border-radius:14px;">
+          <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px;" id="mb-imp-title">Importar / Restaurar Backup</div>
+          <p style="font-size:12px;color:var(--text-soft);margin-bottom:12px;" id="mb-imp-desc">
+            Selecione um arquivo .json exportado anteriormente para restaurar os dados e sincronizar com a nuvem.
+          </p>
+          <input type="file" id="backup-file-input" accept=".json,application/json" class="input" style="padding:8px;font-size:12px;background:#ffffff;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal" id="mb-close-btn">Fechar</button>
       </div>
     </div>
   </div>
@@ -1470,7 +1508,18 @@
           toastCheckOut: 'Saída registrada!',
           toastPdfReady: 'Ficha PDF gerada com sucesso!',
           toastPdfPrint: 'Abrindo impressão limpa da ficha...',
-          toastLessonAdded: 'Lição adicionada!'
+          toastLessonAdded: 'Lição adicionada!',
+          gateToday: 'Hoje',
+          gateDateLabel: 'Data da Aula',
+          gateNotArrived: 'Não chegaram',
+          gateLeft: 'Saíram',
+          gateUndo: 'Desfazer',
+          gateEditExit: 'Editar Saída',
+          gateExitTime: 'Horário de Saída',
+          toastUndoCheckIn: 'Entrada desfeita.',
+          toastBackupExported: 'Backup exportado com sucesso!',
+          toastBackupImported: 'Backup restaurado com sucesso!',
+          toastBackupInvalid: 'Arquivo de backup inválido.'
         },
         es: {
           appTitle: 'Escuela de Música CCB',
@@ -1591,7 +1640,18 @@
           toastCheckOut: '¡Salida registrada!',
           toastPdfReady: '¡Ficha PDF descargada!',
           toastPdfPrint: 'Abriendo impresión limpia...',
-          toastLessonAdded: '¡Lección agregada!'
+          toastLessonAdded: '¡Lección agregada!',
+          gateToday: 'Hoy',
+          gateDateLabel: 'Fecha de Clase',
+          gateNotArrived: 'No llegaron',
+          gateLeft: 'Salieron',
+          gateUndo: 'Deshacer',
+          gateEditExit: 'Editar Salida',
+          gateExitTime: 'Hora de Salida',
+          toastUndoCheckIn: 'Entrada deshecha.',
+          toastBackupExported: '¡Respaldo exportado!',
+          toastBackupImported: '¡Respaldo restaurado!',
+          toastBackupInvalid: 'Archivo de respaldo inválido.'
         },
         fr: {
           appTitle: 'École de Musique CCB',
@@ -2075,7 +2135,18 @@
           toastCheckOut: 'Checked out!',
           toastPdfReady: 'PDF Report downloaded!',
           toastPdfPrint: 'Opening clean print view...',
-          toastLessonAdded: 'Lesson added!'
+          toastLessonAdded: 'Lesson added!',
+          gateToday: 'Today',
+          gateDateLabel: 'Class Date',
+          gateNotArrived: 'Not arrived',
+          gateLeft: 'Checked out',
+          gateUndo: 'Undo',
+          gateEditExit: 'Edit Pickup',
+          gateExitTime: 'Pickup Time',
+          toastUndoCheckIn: 'Check-in undone.',
+          toastBackupExported: 'Backup exported!',
+          toastBackupImported: 'Backup restored!',
+          toastBackupInvalid: 'Invalid backup file.'
         },
         ja: {
           appTitle: 'CCB 音楽教室',
@@ -2398,64 +2469,6 @@
         };
       }
 
-      function loadData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_DATA_KEY) ||
-                      localStorage.getItem('ccb_escolinha_v3_data') ||
-                      localStorage.getItem('ccb_escolinha_v2');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.students)) {
-              return {
-                students: parsed.students.map(normalizeStudent),
-                attendance: Array.isArray(parsed.attendance) ? parsed.attendance : []
-              };
-            }
-          }
-        } catch (err) {
-          console.warn('Erro ao ler localStorage, carregando dados iniciais:', err);
-        }
-        return createSeedData();
-      }
-
-      function saveData() {
-        try {
-          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(appData));
-        } catch (err) {
-          console.warn('Erro ao salvar dados:', err);
-        }
-      }
-
-      function loadCatalog() {
-        let cat = { states: {}, cities: {}, houses: {}, leadersByCasa: {}, instruments: [] };
-        try {
-          const raw = localStorage.getItem(STORAGE_CATALOG_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              cat = {
-                states: parsed.states || {},
-                cities: parsed.cities || {},
-                houses: parsed.houses || {},
-                leadersByCasa: parsed.leadersByCasa || {},
-                instruments: Array.isArray(parsed.instruments) ? parsed.instruments : []
-              };
-            }
-          }
-        } catch (err) {
-          console.warn('Erro ao ler catálogo:', err);
-        }
-        return cat;
-      }
-
-      function saveCatalog() {
-        try {
-          localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog));
-        } catch (err) {
-          console.warn('Erro ao salvar catálogo:', err);
-        }
-      }
-
       function addUnique(arr, val) {
         if (!Array.isArray(arr)) return;
         const clean = (val || '').trim();
@@ -2628,6 +2641,11 @@
           if (box) box.innerHTML = renderStudentsListHTML();
           return;
         }
+        if (activeId === 'gate-search') {
+          const box = document.getElementById('gate-list-container');
+          if (box) box.innerHTML = renderPortariaListHTML();
+          return;
+        }
         if (activeId === 'hymn-search') {
           const box = document.getElementById('hymn-grid-container');
           if (box) box.innerHTML = renderHymnGridHTML(getStudentById(state.selectedStudentId));
@@ -2750,6 +2768,10 @@
         dashHouse: '',
         dashSearch: '',
         dashLeaderSearch: '',
+        gateDate: getTodayISO(),
+        gateSearch: '',
+        gateHouse: '',
+        gateFilter: 'todos',
         studentsSearch: '',
         studentsStatus: 'Todos',
         studentsCountry: '',
@@ -2762,466 +2784,153 @@
       };
 
       /* =========================================================
-         4. UTILITÁRIOS (I18N, DATAS, CÁLCULOS, ESCAPE HTML)
+         7. RENDERIZAÇÃO: ABA PORTARIA (COM DATA, FILTROS E DESFAZER)
       ========================================================== */
-      function getLangCode() {
-        const c = COUNTRIES.find(x => x.code === currentCountryCode);
-        return c ? c.lang : 'pt';
-      }
+      function renderPortariaListHTML() {
+        const selectedDate = state.gateDate || getTodayISO();
+        const q = state.gateSearch.trim().toLowerCase();
+        const dateRecords = appData.attendance.filter(a => a.date === selectedDate);
 
-      function t(key, vars) {
-        const dict = I18N[getLangCode()] || I18N.pt;
-        let str = dict[key] || I18N.pt[key] || key;
-        if (vars) {
-          Object.keys(vars).forEach(k => {
-            str = str.replace('{' + k + '}', vars[k]);
-          });
-        }
-        return str;
-      }
-
-      function escapeHTML(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function getCountryFlag(name) {
-        const c = COUNTRIES.find(x => x.name === name);
-        return c ? c.flag : '🌍';
-      }
-
-      function translateStatus(status) {
-        if (status === 'Ativo') return t('statusActive');
-        if (status === 'Afastado') return t('statusAway');
-        if (status === 'Oficializado') return t('statusOfficial');
-        return status;
-      }
-
-      function formatDateBR(iso) {
-        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
-        const parts = iso.split('-');
-        return parts[2] + '/' + parts[1] + '/' + parts[0];
-      }
-
-      function calculateAge(iso) {
-        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-        const [y, m, d] = iso.split('-').map(Number);
-        const today = new Date();
-        let age = today.getFullYear() - y;
-        const md = (today.getMonth() + 1) - m;
-        if (md < 0 || (md === 0 && today.getDate() < d)) age--;
-        return age >= 0 ? age : null;
-      }
-
-      function calcJourneyText(startISO, endISO) {
-        if (!startISO) return '—';
-        const start = new Date(startISO + 'T00:00:00');
-        const end = endISO ? new Date(endISO + 'T00:00:00') : new Date();
-        if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return '—';
-        const diffDays = Math.floor((end - start) / 86400000);
-        const years = Math.floor(diffDays / 365);
-        const months = Math.floor((diffDays % 365) / 30);
-        const days = diffDays % 30;
-        const parts = [];
-        if (years > 0) parts.push(years + 'a');
-        if (months > 0) parts.push(months + 'm');
-        if (parts.length === 0 || days > 0) parts.push(days + 'd');
-        return parts.join(' ');
-      }
-
-      function getStudentById(id) {
-        return appData.students.find(s => s.id === id) || null;
-      }
-
-      function getTheoryStats(s) {
-        const type = s.theoryType === 'MTS' ? 'MTS' : 'MSA';
-        const total = type === 'MSA' ? 16 : 12;
-        const map = type === 'MSA' ? (s.msa || {}) : (s.mts || {});
-        const done = Object.keys(map).filter(k => Boolean(map[k])).length;
-        const pct = Math.round((done / total) * 100);
-        return { type, total, done, pct };
-      }
-
-      function getHymnStats(s) {
-        let approved = 0;
-        let studying = 0;
-        const map = s.hinos || {};
-        for (let i = 1; i <= 480; i++) {
-          if (map[i] === 2) approved++;
-          else if (map[i] === 1) studying++;
-        }
-        return {
-          approved,
-          studying,
-          notStudied: 480 - approved - studying,
-          pct: Math.round((approved / 480) * 100)
-        };
-      }
-
-      function groupCount(list, field) {
-        const counts = {};
-        list.forEach(item => {
-          const val = (item[field] || '').trim();
-          if (!val) return;
-          counts[val] = (counts[val] || 0) + 1;
-        });
-        return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      /* =========================================================
-         5. RENDERIZAÇÃO: HEADER E NAVEGAÇÕES
-      ========================================================== */
-      function renderChrome() {
-        document.getElementById('hdr-title').textContent = t('appTitle');
-        document.getElementById('hdr-sub').textContent = t('appSub');
-        document.getElementById('hdr-new-btn').textContent = '+ ' + t('newStudent');
-
-        const langSel = document.getElementById('lang-selector');
-        if (!langSel.options.length) {
-          langSel.innerHTML = COUNTRIES.map(c =>
-            '<option value="' + c.code + '">' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
-          ).join('');
-        }
-        langSel.value = currentCountryCode;
-
-        const tabs = [
-          { id: 'inicio', label: t('navHome'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>' },
-          { id: 'portaria', label: t('navGate'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>' },
-          { id: 'alunos', label: t('navStudents'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>' },
-          { id: 'progresso', label: t('navProgress'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>' }
-        ];
-
-        document.getElementById('desktop-nav').innerHTML = tabs.map(tb =>
-          '<button type="button" class="' + (state.tab === tb.id ? 'active' : '') + '" data-action="go-tab" data-tab-target="' + tb.id + '">' + escapeHTML(tb.label) + '</button>'
-        ).join('');
-
-        document.getElementById('mobile-nav').innerHTML = tabs.map(tb =>
-          '<button type="button" class="' + (state.tab === tb.id ? 'active' : '') + '" data-action="go-tab" data-tab-target="' + tb.id + '">' +
-            tb.icon + '<span>' + escapeHTML(tb.label) + '</span>' +
-          '</button>'
-        ).join('');
-      }
-
-      /* =========================================================
-         6. RENDERIZAÇÃO: ABA INÍCIO (PAINEL ESTILO APPLE)
-      ========================================================== */
-      function getScopedActiveStudents() {
-        let list = appData.students.filter(s => s.status === 'Ativo');
-        if (state.dashCountry) list = list.filter(s => s.pais === state.dashCountry);
-        if (state.dashState) list = list.filter(s => s.estadoProvincia === state.dashState);
-        if (state.dashCity) list = list.filter(s => s.cidade === state.dashCity);
-        if (state.dashHouse) list = list.filter(s => s.casaOracao === state.dashHouse);
-        return list;
-      }
-
-      function renderMiniRowsHTML(entries) {
-        if (!entries.length) {
-          return '<div class="mini-row" style="color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
-        }
-        return entries.map(([name, count]) =>
-          '<div class="mini-row"><span>' + escapeHTML(name) + '</span><span class="badge badge-blue">' + count + '</span></div>'
-        ).join('');
-      }
-
-      function renderDashLeadershipHTML(scopedActive) {
-        const lq = state.dashLeaderSearch.trim().toLowerCase();
-        const filterEntries = entries => !lq ? entries : entries.filter(([name]) => name.toLowerCase().includes(lq));
-
-        const byRegional = filterEntries(groupCount(scopedActive, 'encarregadoRegional'));
-        const byLocal = filterEntries(groupCount(scopedActive, 'encarregadoLocal'));
-        const byInstructor = filterEntries(groupCount(scopedActive, 'instrutor'));
-
-        return (
-          '<div class="summary-grid-3">' +
-            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('regionalOverseer')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byRegional) + '</div></div>' +
-            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('localOverseer')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byLocal) + '</div></div>' +
-            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('instructor')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byInstructor) + '</div></div>' +
-          '</div>'
-        );
-      }
-
-      function renderDashStudentsHTML() {
-        const q = state.dashSearch.trim().toLowerCase();
-        const quickList = appData.students.filter(s => {
-          if (state.dashCountry && s.pais !== state.dashCountry) return false;
-          if (state.dashState && s.estadoProvincia !== state.dashState) return false;
-          if (state.dashCity && s.cidade !== state.dashCity) return false;
-          if (state.dashHouse && s.casaOracao !== state.dashHouse) return false;
-          if (!q) return true;
-          return (
-            s.nome.toLowerCase().includes(q) ||
-            s.instrumento.toLowerCase().includes(q) ||
-            s.casaOracao.toLowerCase().includes(q)
-          );
+        const activeList = appData.students.filter(s => {
+          if (s.status !== 'Ativo') return false;
+          if (state.gateHouse && s.casaOracao !== state.gateHouse) return false;
+          if (q) {
+            const match =
+              s.nome.toLowerCase().includes(q) ||
+              s.instrumento.toLowerCase().includes(q) ||
+              s.casaOracao.toLowerCase().includes(q);
+            if (!match) return false;
+          }
+          const rec = dateRecords.find(a => a.studentId === s.id);
+          if (state.gateFilter === 'nao' && rec) return false;
+          if (state.gateFilter === 'na_escolinha' && (!rec || rec.exitTime)) return false;
+          if (state.gateFilter === 'saiu' && (!rec || !rec.exitTime)) return false;
+          return true;
         });
 
-        if (quickList.length === 0) {
+        if (activeList.length === 0) {
           return '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
         }
 
-        return quickList.map(s => {
-          const th = getTheoryStats(s);
-          const hy = getHymnStats(s);
+        return activeList.map(s => {
+          const rec = dateRecords.find(a => a.studentId === s.id);
+          const age = calculateAge(s.dataNascimento);
+          const isMinor = age !== null && age < 18;
+
+          let statusBadge = '';
+          let actionBtn = '';
+
+          if (!rec) {
+            actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="check-in" data-id="' + s.id + '">' + escapeHTML(t('checkIn')) + '</button>';
+          } else if (!rec.exitTime) {
+            statusBadge = '<span class="badge badge-amber">' + escapeHTML(t('inClass')) + ' · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + '</span>';
+            actionBtn =
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<button type="button" class="btn btn-danger-text btn-sm" data-action="undo-checkin" data-att-id="' + rec.id + '">' + escapeHTML(t('gateUndo')) + '</button>' +
+                '<button type="button" class="btn btn-amber btn-sm" data-action="open-checkout" data-att-id="' + rec.id + '">' + escapeHTML(t('checkOut')) + '</button>' +
+              '</div>';
+          } else {
+            statusBadge = '<span class="badge badge-green">' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + ' · ' + escapeHTML(t('leftAt')) + ' ' + escapeHTML(rec.exitTime) + '</span>';
+            actionBtn =
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                '<span style="font-size:12px;color:var(--text-soft);">' + escapeHTML(t('pickedBy')) + ': <strong>' + escapeHTML(rec.pickedUpBy) + '</strong></span>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="open-checkout" data-att-id="' + rec.id + '">' + escapeHTML(t('edit')) + '</button>' +
+                '<button type="button" class="btn btn-danger-text btn-sm" data-action="undo-checkin" data-att-id="' + rec.id + '">' + escapeHTML(t('gateUndo')) + '</button>' +
+              '</div>';
+          }
+
           return (
             '<div class="list-row">' +
-              '<div style="display:flex;align-items:center;gap:12px;min-width:200px;">' +
+              '<div style="display:flex;align-items:center;gap:12px;min-width:210px;">' +
                 '<div class="avatar">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
                 '<div>' +
-                  '<div style="font-weight:600;color:var(--text);font-size:14px;">' + escapeHTML(s.nome) + '</div>' +
+                  '<div style="font-weight:600;color:var(--text);font-size:14px;">' +
+                    escapeHTML(s.nome) +
+                    (isMinor ? ' <span class="badge badge-amber" style="margin-left:4px;">' + escapeHTML(t('minor')) + '</span>' : '') +
+                  '</div>' +
                   '<div style="font-size:12px;color:var(--muted);">' +
                     getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
                     (s.casaOracao ? ' · ' + escapeHTML(s.casaOracao) : '') +
-                    ' · ' + th.type + ' ' + th.pct + '% · ' + hy.approved + '/480 ' + escapeHTML(t('hymns')) +
+                    ' · ' + s.diasPresentes + ' ' + escapeHTML(t('presences')) +
                   '</div>' +
+                  (statusBadge ? '<div style="margin-top:5px;">' + statusBadge + '</div>' : '') +
                 '</div>' +
               '</div>' +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn btn-outline btn-sm" data-action="open-profile" data-id="' + s.id + '">' + escapeHTML(t('profile')) + '</button>' +
-                '<button type="button" class="btn btn-soft btn-sm" data-action="open-progress" data-id="' + s.id + '">' + escapeHTML(t('progress')) + '</button>' +
-                '<button type="button" class="btn btn-navy btn-sm" data-action="gen-pdf" data-id="' + s.id + '">' + escapeHTML(t('pdf')) + '</button>' +
-              '</div>' +
+              '<div>' + actionBtn + '</div>' +
             '</div>'
           );
         }).join('');
       }
 
-      function renderInicio() {
+      function renderPortaria() {
         const today = getTodayISO();
-        const activeStudents = appData.students.filter(s => s.status === 'Ativo');
-        const officialized = appData.students.filter(s => s.status === 'Oficializado');
-        const todayAtt = appData.attendance.filter(a => a.date === today);
-        const presentTodaySet = new Set(todayAtt.map(a => a.studentId));
-        const waitingExitCount = todayAtt.filter(a => !a.exitTime).length;
-
-        const activeCountByCountry = {};
-        COUNTRIES.forEach(c => { activeCountByCountry[c.name] = 0; });
-        activeStudents.forEach(s => {
-          activeCountByCountry[s.pais] = (activeCountByCountry[s.pais] || 0) + 1;
-        });
-
-        let scopedActive = activeStudents.slice();
-        if (state.dashCountry) scopedActive = scopedActive.filter(s => s.pais === state.dashCountry);
-        const availStates = Array.from(new Set(scopedActive.map(s => s.estadoProvincia).filter(Boolean))).sort();
-        if (state.dashState && !availStates.includes(state.dashState)) state.dashState = '';
-        if (state.dashState) scopedActive = scopedActive.filter(s => s.estadoProvincia === state.dashState);
-
-        const availCities = Array.from(new Set(scopedActive.map(s => s.cidade).filter(Boolean))).sort();
-        if (state.dashCity && !availCities.includes(state.dashCity)) state.dashCity = '';
-        if (state.dashCity) scopedActive = scopedActive.filter(s => s.cidade === state.dashCity);
-
-        const availHouses = Array.from(new Set(scopedActive.map(s => s.casaOracao).filter(Boolean))).sort();
-        if (state.dashHouse && !availHouses.includes(state.dashHouse)) state.dashHouse = '';
-        if (state.dashHouse) scopedActive = scopedActive.filter(s => s.casaOracao === state.dashHouse);
-
-        const hasCascadeFilter = Boolean(state.dashCountry || state.dashState || state.dashCity || state.dashHouse);
+        const selectedDate = state.gateDate || today;
+        const activeAll = appData.students.filter(s => s.status === 'Ativo');
+        const activeScoped = state.gateHouse ? activeAll.filter(s => s.casaOracao === state.gateHouse) : activeAll;
+        const houses = Array.from(new Set(activeAll.map(s => s.casaOracao).filter(Boolean))).sort();
+        const dateRecords = appData.attendance.filter(a => a.date === selectedDate && activeScoped.some(s => s.id === a.studentId));
+        const inClassCount = dateRecords.filter(a => !a.exitTime).length;
+        const leftCount = dateRecords.filter(a => Boolean(a.exitTime)).length;
+        const notArrivedCount = Math.max(0, activeScoped.length - dateRecords.length);
         const searchIconSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
 
         return (
           '<div class="stack">' +
             '<div class="section-top">' +
               '<div>' +
-                '<h1 class="page-title">' + escapeHTML(t('globalPanel')) + '</h1>' +
-                '<p class="page-sub">' + escapeHTML(t('globalSub')) + ' ' + formatDateBR(today) + '</p>' +
+                '<h1 class="page-title">' + escapeHTML(t('gateTitle')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('gateSub')) + ' (' + formatDateBR(selectedDate) + ')</p>' +
               '</div>' +
-              '<button type="button" class="btn btn-navy" data-action="go-tab" data-tab-target="portaria">' + escapeHTML(t('openGateToday')) + '</button>' +
-            '</div>' +
-
-            /* KPIs Minimalistas */
-            '<div class="stats-grid">' +
-              '<div class="stat-card">' +
-                '<div class="stat-label">' + escapeHTML(t('kpiActiveGlobal')) + '</div>' +
-                '<div class="stat-value">' + activeStudents.length + '</div>' +
-                '<div class="stat-hint">' + escapeHTML(t('kpiOfRegistered', { n: appData.students.length })) + '</div>' +
-              '</div>' +
-              '<div class="stat-card">' +
-                '<div class="stat-label">' + escapeHTML(t('kpiPresentToday')) + '</div>' +
-                '<div class="stat-value" style="color:var(--blue);">' + presentTodaySet.size + '</div>' +
-                '<div class="stat-hint">' + escapeHTML(t('kpiGateReg')) + '</div>' +
-              '</div>' +
-              '<div class="stat-card">' +
-                '<div class="stat-label">' + escapeHTML(t('kpiWaitingExit')) + '</div>' +
-                '<div class="stat-value" style="color:var(--amber);">' + waitingExitCount + '</div>' +
-                '<div class="stat-hint">' + escapeHTML(t('kpiStillInSchool')) + '</div>' +
-              '</div>' +
-              '<div class="stat-card">' +
-                '<div class="stat-label">' + escapeHTML(t('kpiOfficialized')) + '</div>' +
-                '<div class="stat-value" style="color:var(--green);">' + officialized.length + '</div>' +
-                '<div class="stat-hint">' + escapeHTML(t('kpiCompletedJourney')) + '</div>' +
-              '</div>' +
-            '</div>' +
-
-            /* Faixa horizontal limpa de Países + Filtros em Cascata */
-            '<div class="stack" style="gap:10px;">' +
-              '<div class="country-strip">' +
-                '<button type="button" class="country-pill' + (!state.dashCountry ? ' active' : '') + '" data-action="dash-country" data-country="">' +
-                  '<span>🌍 ' + escapeHTML(t('allCountries')) + '</span>' +
-                  '<span class="country-pill-count">' + activeStudents.length + '</span>' +
-                '</button>' +
-                COUNTRIES.map(c => {
-                  const isAct = state.dashCountry === c.name;
-                  return (
-                    '<button type="button" class="country-pill' + (isAct ? ' active' : '') + '" data-action="dash-country" data-country="' + escapeHTML(c.name) + '">' +
-                      '<span>' + c.flag + ' ' + escapeHTML(c.name) + '</span>' +
-                      '<span class="country-pill-count">' + (activeCountByCountry[c.name] || 0) + '</span>' +
-                    '</button>'
-                  );
-                }).join('') +
-              '</div>' +
-
-              '<div class="card card-body" style="padding:14px 18px;">' +
-                '<div class="cascade-grid">' +
-                  '<div>' +
-                    '<label class="label">' + escapeHTML(t('country')) + '</label>' +
-                    '<select id="dash-f-country" class="select">' +
-                      '<option value="">' + escapeHTML(t('all')) + '</option>' +
-                      COUNTRIES.map(c =>
-                        '<option value="' + escapeHTML(c.name) + '"' + (state.dashCountry === c.name ? ' selected' : '') + '>' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
-                      ).join('') +
-                    '</select>' +
-                  '</div>' +
-                  '<div>' +
-                    '<label class="label">' + escapeHTML(t('stateProv')) + '</label>' +
-                    '<select id="dash-f-state" class="select">' +
-                      '<option value="">' + escapeHTML(t('all')) + '</option>' +
-                      availStates.map(s =>
-                        '<option value="' + escapeHTML(s) + '"' + (state.dashState === s ? ' selected' : '') + '>' + escapeHTML(s) + '</option>'
-                      ).join('') +
-                    '</select>' +
-                  '</div>' +
-                  '<div>' +
-                    '<label class="label">' + escapeHTML(t('city')) + '</label>' +
-                    '<select id="dash-f-city" class="select">' +
-                      '<option value="">' + escapeHTML(t('allF')) + '</option>' +
-                      availCities.map(c =>
-                        '<option value="' + escapeHTML(c) + '"' + (state.dashCity === c ? ' selected' : '') + '>' + escapeHTML(c) + '</option>'
-                      ).join('') +
-                    '</select>' +
-                  '</div>' +
-                  '<div>' +
-                    '<label class="label">' + escapeHTML(t('prayerHouse')) + '</label>' +
-                    '<select id="dash-f-house" class="select">' +
-                      '<option value="">' + escapeHTML(t('allF')) + '</option>' +
-                      availHouses.map(h =>
-                        '<option value="' + escapeHTML(h) + '"' + (state.dashHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
-                      ).join('') +
-                    '</select>' +
-                  '</div>' +
-                '</div>' +
-                (hasCascadeFilter
-                  ? '<div style="margin-top:10px;display:flex;justify-content:flex-end;">' +
-                      '<button type="button" class="btn btn-soft btn-sm" data-action="dash-clear">' + escapeHTML(t('clearFilters')) + '</button>' +
-                    '</div>'
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<input type="date" id="gate-date" class="input" style="width:auto;padding:7px 12px;border-radius:980px;" value="' + escapeHTML(selectedDate) + '" aria-label="' + escapeHTML(t('gateDateLabel')) + '" />' +
+                (selectedDate !== today
+                  ? '<button type="button" class="btn btn-soft btn-sm" data-action="gate-today">' + escapeHTML(t('gateToday')) + '</button>'
                   : '') +
               '</div>' +
             '</div>' +
 
-            /* Liderança com Barra de Pesquisa dedicada */
-            '<div class="card">' +
-              '<div class="card-header">' +
-                '<div style="display:flex;align-items:center;gap:8px;">' +
-                  '<strong style="font-size:16px;color:var(--text);">' + escapeHTML(t('leadershipTitle')) + '</strong>' +
-                  '<span class="badge badge-blue">' + scopedActive.length + '</span>' +
-                '</div>' +
-                '<div class="apple-search" style="max-width:300px;">' +
+            /* Resumo rápido do dia selecionado */
+            '<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">' +
+              '<div class="stat-card" style="padding:14px 18px;">' +
+                '<div class="stat-label">' + escapeHTML(t('kpiPresentToday')) + '</div>' +
+                '<div class="stat-value" style="font-size:26px;color:var(--blue);">' + dateRecords.length + '</div>' +
+              '</div>' +
+              '<div class="stat-card" style="padding:14px 18px;">' +
+                '<div class="stat-label">' + escapeHTML(t('inClass')) + '</div>' +
+                '<div class="stat-value" style="font-size:26px;color:var(--amber);">' + inClassCount + '</div>' +
+              '</div>' +
+              '<div class="stat-card" style="padding:14px 18px;">' +
+                '<div class="stat-label">' + escapeHTML(t('gateLeft')) + '</div>' +
+                '<div class="stat-value" style="font-size:26px;color:var(--green);">' + leftCount + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Filtros da Portaria (Busca, Casa de Oração e Status) */
+            '<div class="card card-body">' +
+              '<div class="filter-bar">' +
+                '<div class="apple-search" style="flex:1;min-width:220px;">' +
                   searchIconSVG +
-                  '<input type="search" id="dash-leader-search" value="' + escapeHTML(state.dashLeaderSearch) + '" placeholder="' + escapeHTML(t('leaderSearchPlaceholder')) + '" />' +
+                  '<input type="search" id="gate-search" value="' + escapeHTML(state.gateSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
+                '</div>' +
+                '<div style="min-width:190px;">' +
+                  '<select id="gate-f-house" class="select">' +
+                    '<option value="">' + escapeHTML(t('prayerHouse')) + ': ' + escapeHTML(t('allF')) + '</option>' +
+                    houses.map(h =>
+                      '<option value="' + escapeHTML(h) + '"' + (state.gateHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
+                    ).join('') +
+                  '</select>' +
                 '</div>' +
               '</div>' +
-              '<div class="card-body" id="dash-leadership-list">' +
-                renderDashLeadershipHTML(scopedActive) +
+              '<div class="filter-pills">' +
+                '<button type="button" class="pill' + (state.gateFilter === 'todos' ? ' active' : '') + '" data-action="gate-filter" data-gf="todos">' + escapeHTML(t('all')) + ' (' + activeScoped.length + ')</button>' +
+                '<button type="button" class="pill' + (state.gateFilter === 'nao' ? ' active' : '') + '" data-action="gate-filter" data-gf="nao">' + escapeHTML(t('gateNotArrived')) + ' (' + notArrivedCount + ')</button>' +
+                '<button type="button" class="pill' + (state.gateFilter === 'na_escolinha' ? ' active' : '') + '" data-action="gate-filter" data-gf="na_escolinha">' + escapeHTML(t('inClass')) + ' (' + inClassCount + ')</button>' +
+                '<button type="button" class="pill' + (state.gateFilter === 'saiu' ? ' active' : '') + '" data-action="gate-filter" data-gf="saiu">' + escapeHTML(t('gateLeft')) + ' (' + leftCount + ')</button>' +
               '</div>' +
             '</div>' +
 
-            /* Acesso Rápido aos Alunos com Barra de Pesquisa dedicada */
-            '<div class="card">' +
-              '<div class="card-header">' +
-                '<strong style="font-size:16px;color:var(--text);">' + escapeHTML(t('quickAccess')) + '</strong>' +
-                '<div class="apple-search" style="max-width:320px;">' +
-                  searchIconSVG +
-                  '<input type="search" id="dash-search" value="' + escapeHTML(state.dashSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
-                '</div>' +
-              '</div>' +
-              '<div id="dash-students-list">' +
-                renderDashStudentsHTML() +
-              '</div>' +
-            '</div>' +
-          '</div>'
-        );
-      }
-
-      /* =========================================================
-         7. RENDERIZAÇÃO: ABA PORTARIA
-      ========================================================== */
-      function renderPortaria() {
-        const today = getTodayISO();
-        const activeList = appData.students.filter(s => s.status === 'Ativo');
-        const todayRecords = appData.attendance.filter(a => a.date === today);
-
-        return (
-          '<div class="stack">' +
-            '<div class="section-top">' +
-              '<div>' +
-                '<h1 class="page-title">' + escapeHTML(t('gateTitle')) + '</h1>' +
-                '<p class="page-sub">' + escapeHTML(t('gateSub')) + ' (' + formatDateBR(today) + ')</p>' +
-              '</div>' +
-            '</div>' +
-
-            '<div class="card">' +
-              (activeList.length === 0
-                ? '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>'
-                : activeList.map(s => {
-                    const rec = todayRecords.find(a => a.studentId === s.id);
-                    const age = calculateAge(s.dataNascimento);
-                    const isMinor = age !== null && age < 18;
-
-                    let statusBadge = '';
-                    let actionBtn = '';
-
-                    if (!rec) {
-                      actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="check-in" data-id="' + s.id + '">' + escapeHTML(t('checkIn')) + '</button>';
-                    } else if (!rec.exitTime) {
-                      statusBadge = '<span class="badge badge-amber">' + escapeHTML(t('inClass')) + ' · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + '</span>';
-                      actionBtn = '<button type="button" class="btn btn-amber btn-sm" data-action="open-checkout" data-att-id="' + rec.id + '">' + escapeHTML(t('checkOut')) + '</button>';
-                    } else {
-                      statusBadge = '<span class="badge badge-green">' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + ' · ' + escapeHTML(t('leftAt')) + ' ' + escapeHTML(rec.exitTime) + '</span>';
-                      actionBtn = '<span style="font-size:12px;color:var(--text-soft);">' + escapeHTML(t('pickedBy')) + ': <strong>' + escapeHTML(rec.pickedUpBy) + '</strong></span>';
-                    }
-
-                    return (
-                      '<div class="list-row">' +
-                        '<div style="display:flex;align-items:center;gap:12px;min-width:210px;">' +
-                          '<div class="avatar">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
-                          '<div>' +
-                            '<div style="font-weight:600;color:var(--text);font-size:14px;">' +
-                              escapeHTML(s.nome) +
-                              (isMinor ? ' <span class="badge badge-amber" style="margin-left:4px;">' + escapeHTML(t('minor')) + '</span>' : '') +
-                            '</div>' +
-                            '<div style="font-size:12px;color:var(--muted);">' +
-                              getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
-                              (s.casaOracao ? ' · ' + escapeHTML(s.casaOracao) : '') +
-                              ' · ' + s.diasPresentes + ' ' + escapeHTML(t('presences')) +
-                            '</div>' +
-                            (statusBadge ? '<div style="margin-top:5px;">' + statusBadge + '</div>' : '') +
-                          '</div>' +
-                        '</div>' +
-                        '<div>' + actionBtn + '</div>' +
-                      '</div>'
-                    );
-                  }).join('')) +
+            '<div class="card" id="gate-list-container">' +
+              renderPortariaListHTML() +
             '</div>' +
           '</div>'
         );
@@ -3918,14 +3627,17 @@
         const s = getStudentById(rec.studentId);
         if (!s) return;
 
-        document.getElementById('mc-title').textContent = t('checkOut');
+        const isEditing = Boolean(rec.exitTime);
+        document.getElementById('mc-title').textContent = isEditing ? t('gateEditExit') : t('checkOut');
+        document.getElementById('lbl-exit-time').textContent = t('gateExitTime');
         document.getElementById('lbl-picked-by').textContent = t('whoPicked');
         document.getElementById('mc-cancel-btn').textContent = t('cancel');
         document.getElementById('mc-confirm-btn').textContent = t('confirmExit');
         document.getElementById('mc-att-id').value = rec.id;
         document.getElementById('mc-student-info').innerHTML =
-          '<strong>' + escapeHTML(s.nome) + '</strong> · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime);
-        document.getElementById('mc-picked-by').value = '';
+          '<strong>' + escapeHTML(s.nome) + '</strong> · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + ' (' + formatDateBR(rec.date) + ')';
+        document.getElementById('mc-exit-time').value = rec.exitTime || getNowTime();
+        document.getElementById('mc-picked-by').value = rec.pickedUpBy || '';
 
         const quickBox = document.getElementById('mc-quick-resp');
         if (s.responsavelNome) {
@@ -3945,6 +3657,74 @@
 
       function closeAllModals() {
         document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+      }
+
+      /* =========================================================
+         11B. EXPORTAÇÃO E IMPORTAÇÃO DE BACKUP (.JSON)
+      ========================================================== */
+      function exportBackupJSON() {
+        const payload = {
+          app: 'Escolinha de Musica CCB',
+          version: 5,
+          exportedAt: new Date().toISOString(),
+          students: appData.students,
+          attendance: appData.attendance,
+          catalog: catalog
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Backup_Escolinha_CCB_' + getTodayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(t('toastBackupExported'));
+      }
+
+      function importBackupFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || !Array.isArray(parsed.students)) {
+              showToast(t('toastBackupInvalid'));
+              return;
+            }
+            const importedStudents = parsed.students.map(normalizeStudent);
+            const importedAttendance = Array.isArray(parsed.attendance) ? parsed.attendance : [];
+
+            appData.students = importedStudents;
+            appData.attendance = importedAttendance;
+            if (parsed.catalog && typeof parsed.catalog === 'object') {
+              mergeCatalogData(parsed.catalog);
+            }
+            appData.students.forEach(syncCatalogFromStudent);
+
+            if (!state.selectedStudentId || !getStudentById(state.selectedStudentId)) {
+              state.selectedStudentId = appData.students[0] ? appData.students[0].id : '';
+            }
+
+            // Sincroniza o backup importado com a nuvem se conectado
+            await saveCatalogCloud();
+            for (const st of appData.students) {
+              await saveStudentCloud(st);
+            }
+            for (const att of appData.attendance) {
+              await saveAttendanceCloud(att);
+            }
+
+            closeAllModals();
+            showToast(t('toastBackupImported'));
+            renderApp();
+          } catch (err) {
+            console.error('Erro ao importar backup:', err);
+            showToast(t('toastBackupInvalid'));
+          }
+        };
+        reader.readAsText(file);
       }
 
       /* =========================================================
@@ -4123,6 +3903,19 @@
           generateStudentPDF(id);
         } else if (action === 'close-modal') {
           closeAllModals();
+        } else if (action === 'open-backup') {
+          closeAllModals();
+          const inp = document.getElementById('backup-file-input');
+          if (inp) inp.value = '';
+          document.getElementById('modal-backup').classList.remove('hidden');
+        } else if (action === 'export-backup') {
+          exportBackupJSON();
+        } else if (action === 'gate-today') {
+          state.gateDate = getTodayISO();
+          renderApp();
+        } else if (action === 'gate-filter') {
+          state.gateFilter = btn.getAttribute('data-gf') || 'todos';
+          renderApp();
         } else if (action === 'dash-country') {
           state.dashCountry = btn.getAttribute('data-country') || '';
           state.dashState = '';
@@ -4150,13 +3943,13 @@
         } else if (action === 'check-in') {
           const s = getStudentById(id);
           if (!s) return;
-          const today = getTodayISO();
-          const already = appData.attendance.find(a => a.studentId === id && a.date === today);
+          const targetDate = state.gateDate || getTodayISO();
+          const already = appData.attendance.find(a => a.studentId === id && a.date === targetDate);
           if (!already) {
             const newRec = {
               id: 'att_' + Date.now(),
               studentId: id,
-              date: today,
+              date: targetDate,
               entryTime: getNowTime(),
               exitTime: '',
               pickedUpBy: ''
@@ -4168,6 +3961,19 @@
             showToast(t('toastCheckIn'));
             renderApp();
           }
+        } else if (action === 'undo-checkin') {
+          const attId = btn.getAttribute('data-att-id');
+          const rec = appData.attendance.find(a => a.id === attId);
+          if (!rec) return;
+          const s = getStudentById(rec.studentId);
+          appData.attendance = appData.attendance.filter(a => a.id !== attId);
+          if (s && s.diasPresentes > 0) {
+            s.diasPresentes -= 1;
+            saveStudentCloud(s);
+          }
+          deleteAttendanceCloud(attId);
+          showToast(t('toastUndoCheckIn'));
+          renderApp();
         } else if (action === 'open-checkout') {
           openCheckoutModal(btn.getAttribute('data-att-id'));
         } else if (action === 'fill-guardian') {
@@ -4256,6 +4062,21 @@
 
         if (id === 'lang-selector') {
           currentCountryCode = e.target.value;
+          renderApp();
+          return;
+        }
+        if (id === 'backup-file-input') {
+          const file = e.target.files && e.target.files[0];
+          if (file) importBackupFile(file);
+          return;
+        }
+        if (id === 'gate-date') {
+          state.gateDate = e.target.value || getTodayISO();
+          renderApp();
+          return;
+        }
+        if (id === 'gate-f-house') {
+          state.gateHouse = e.target.value;
           renderApp();
           return;
         }
@@ -4374,6 +4195,12 @@
           if (box) box.innerHTML = renderStudentsListHTML();
           return;
         }
+        if (id === 'gate-search') {
+          state.gateSearch = e.target.value;
+          const box = document.getElementById('gate-list-container');
+          if (box) box.innerHTML = renderPortariaListHTML();
+          return;
+        }
         if (id === 'hymn-search') {
           state.hymnSearch = e.target.value;
           const box = document.getElementById('hymn-grid-container');
@@ -4450,9 +4277,10 @@
           e.preventDefault();
           const attId = document.getElementById('mc-att-id').value;
           const picked = document.getElementById('mc-picked-by').value.trim();
+          const exitTimeVal = document.getElementById('mc-exit-time').value || getNowTime();
           const rec = appData.attendance.find(a => a.id === attId);
           if (rec && picked) {
-            rec.exitTime = getNowTime();
+            rec.exitTime = exitTimeVal;
             rec.pickedUpBy = picked;
             saveAttendanceCloud(rec);
             closeAllModals();
