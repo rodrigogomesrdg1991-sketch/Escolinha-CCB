@@ -3017,6 +3017,8 @@
         studentsSearch: '',
         studentsStatus: 'Todos',
         studentsCountry: '',
+        studentsState: '',
+        studentsCity: '',
         studentsHouse: '',
         selectedStudentId: appData.students[0] ? appData.students[0].id : '',
         progressSubTab: 'teoria',
@@ -3753,6 +3755,8 @@
         const filtered = appData.students.filter(s => {
           if (state.studentsStatus !== 'Todos' && s.status !== state.studentsStatus) return false;
           if (state.studentsCountry && s.pais !== state.studentsCountry) return false;
+          if (state.studentsState && s.estadoProvincia !== state.studentsState) return false;
+          if (state.studentsCity && s.cidade !== state.studentsCity) return false;
           if (state.studentsHouse && s.casaOracao !== state.studentsHouse) return false;
           if (!q) return true;
           return (
@@ -3819,7 +3823,24 @@
       }
 
       function renderAlunos() {
-        const houses = Array.from(new Set(appData.students.map(s => s.casaOracao).filter(Boolean))).sort();
+        /* Opções em cascata: País -> Estado/Província -> Cidade -> Casa de Oração */
+        const statesSet = new Set();
+        const citiesSet = new Set();
+        const housesSet = new Set();
+
+        appData.students.forEach(s => {
+          if (state.studentsCountry && s.pais !== state.studentsCountry) return;
+          if (s.estadoProvincia) statesSet.add(s.estadoProvincia);
+          if (state.studentsState && s.estadoProvincia !== state.studentsState) return;
+          if (s.cidade) citiesSet.add(s.cidade);
+          if (state.studentsCity && s.cidade !== state.studentsCity) return;
+          if (s.casaOracao) housesSet.add(s.casaOracao);
+        });
+
+        const statesList = Array.from(statesSet).sort((a, b) => a.localeCompare(b));
+        const citiesList = Array.from(citiesSet).sort((a, b) => a.localeCompare(b));
+        const housesList = Array.from(housesSet).sort((a, b) => a.localeCompare(b));
+        const hasLocFilters = Boolean(state.studentsCountry || state.studentsState || state.studentsCity || state.studentsHouse);
         const searchIconSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
 
         return (
@@ -3833,12 +3854,15 @@
             '</div>' +
 
             '<div class="card card-body">' +
-              '<div class="filter-bar">' +
-                '<div class="apple-search" style="flex:1;min-width:220px;">' +
-                  searchIconSVG +
-                  '<input type="search" id="stu-search" value="' + escapeHTML(state.studentsSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
-                '</div>' +
-                '<div style="min-width:160px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">' +
+                '<strong style="font-size:14px;color:var(--text);">' + escapeHTML(t('secLoc')) + '</strong>' +
+                (hasLocFilters
+                  ? '<button type="button" class="btn btn-outline btn-sm" data-action="stu-clear">' + escapeHTML(t('clearFilters')) + '</button>'
+                  : '') +
+              '</div>' +
+              '<div class="cascade-grid" style="margin-bottom:14px;">' +
+                '<div>' +
+                  '<label class="label" for="stu-f-country">' + escapeHTML(t('country')) + '</label>' +
                   '<select id="stu-f-country" class="select">' +
                     '<option value="">' + escapeHTML(t('allCountries')) + '</option>' +
                     COUNTRIES.map(c =>
@@ -3846,13 +3870,39 @@
                     ).join('') +
                   '</select>' +
                 '</div>' +
-                '<div style="min-width:170px;">' +
-                  '<select id="stu-f-house" class="select">' +
-                    '<option value="">' + escapeHTML(t('prayerHouse')) + ': ' + escapeHTML(t('allF')) + '</option>' +
-                    houses.map(h =>
-                      '<option value="' + escapeHTML(h) + '"' + (state.studentsHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
+                '<div>' +
+                  '<label class="label" for="stu-f-state">' + escapeHTML(t('stateProv')) + '</label>' +
+                  '<select id="stu-f-state" class="select">' +
+                    '<option value="">' + escapeHTML(t('all')) + '</option>' +
+                    statesList.map(st =>
+                      '<option value="' + escapeHTML(st) + '"' + (state.studentsState === st ? ' selected' : '') + '>' + escapeHTML(st) + '</option>'
                     ).join('') +
                   '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="label" for="stu-f-city">' + escapeHTML(t('city')) + '</label>' +
+                  '<select id="stu-f-city" class="select">' +
+                    '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                    citiesList.map(ct =>
+                      '<option value="' + escapeHTML(ct) + '"' + (state.studentsCity === ct ? ' selected' : '') + '>' + escapeHTML(ct) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="label" for="stu-f-house">' + escapeHTML(t('prayerHouse')) + '</label>' +
+                  '<select id="stu-f-house" class="select">' +
+                    '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                    housesList.map(hs =>
+                      '<option value="' + escapeHTML(hs) + '"' + (state.studentsHouse === hs ? ' selected' : '') + '>' + escapeHTML(hs) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="filter-bar">' +
+                '<div class="apple-search" style="flex:1;min-width:220px;">' +
+                  searchIconSVG +
+                  '<input type="search" id="stu-search" value="' + escapeHTML(state.studentsSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
                 '</div>' +
               '</div>' +
               '<div class="filter-pills">' +
@@ -5198,6 +5248,12 @@
         } else if (action === 'stu-status') {
           state.studentsStatus = btn.getAttribute('data-status');
           renderApp();
+        } else if (action === 'stu-clear') {
+          state.studentsCountry = '';
+          state.studentsState = '';
+          state.studentsCity = '';
+          state.studentsHouse = '';
+          renderApp();
         } else if (action === 'ask-delete') {
           const s = getStudentById(id);
           if (!s) return;
@@ -5397,6 +5453,22 @@
         }
         if (id === 'stu-f-country') {
           state.studentsCountry = e.target.value;
+          state.studentsState = '';
+          state.studentsCity = '';
+          state.studentsHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'stu-f-state') {
+          state.studentsState = e.target.value;
+          state.studentsCity = '';
+          state.studentsHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'stu-f-city') {
+          state.studentsCity = e.target.value;
+          state.studentsHouse = '';
           renderApp();
           return;
         }
