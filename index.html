@@ -2816,11 +2816,6 @@
           if (box) box.innerHTML = renderDashStudentsHTML();
           return;
         }
-        if (activeId === 'dash-leader-search') {
-          const box = document.getElementById('dash-leadership-list');
-          if (box) box.innerHTML = renderDashLeadershipHTML(getScopedActiveStudents());
-          return;
-        }
         if (activeId === 'stu-search') {
           const box = document.getElementById('stu-list-container');
           if (box) box.innerHTML = renderStudentsListHTML();
@@ -2958,7 +2953,6 @@
         dashCity: '',
         dashHouse: '',
         dashSearch: '',
-        dashLeaderSearch: '',
         gateDate: getTodayISO(),
         gateSearch: '',
         gateHouse: '',
@@ -3202,42 +3196,6 @@
           counts[val] = (counts[val] || 0) + 1;
         });
         return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      }
-
-      function renderMiniRows(entries) {
-        if (!entries.length) {
-          return '<div style="padding:14px;font-size:12px;color:var(--muted);text-align:center;">' + escapeHTML(t('noRecords')) + '</div>';
-        }
-        return entries.map(([name, count]) =>
-          '<div class="mini-row">' +
-            '<span style="color:var(--text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHTML(name) + '</span>' +
-            '<span class="badge badge-blue">' + count + '</span>' +
-          '</div>'
-        ).join('');
-      }
-
-      function renderDashLeadershipHTML(scopedActive) {
-        const q = state.dashLeaderSearch;
-        const regList = countByField(scopedActive, 'encarregadoRegional', q);
-        const locList = countByField(scopedActive, 'encarregadoLocal', q);
-        const insList = countByField(scopedActive, 'instrutor', q);
-
-        return (
-          '<div class="summary-grid-3">' +
-            '<div class="mini-box">' +
-              '<div class="mini-box-title">' + escapeHTML(t('regionalOverseer')) + ' (' + regList.length + ')</div>' +
-              '<div class="mini-list">' + renderMiniRows(regList) + '</div>' +
-            '</div>' +
-            '<div class="mini-box">' +
-              '<div class="mini-box-title">' + escapeHTML(t('localOverseer')) + ' (' + locList.length + ')</div>' +
-              '<div class="mini-list">' + renderMiniRows(locList) + '</div>' +
-            '</div>' +
-            '<div class="mini-box">' +
-              '<div class="mini-box-title">' + escapeHTML(t('instructor')) + ' (' + insList.length + ')</div>' +
-              '<div class="mini-list">' + renderMiniRows(insList) + '</div>' +
-            '</div>' +
-          '</div>'
-        );
       }
 
       function renderDashInsightsHTML(scopedActive) {
@@ -3519,20 +3477,6 @@
 
             /* Visão de Naipes + Alerta de Ausência (+30 dias) */
             renderDashInsightsHTML(scopedActive) +
-
-            /* Liderança (Ativos) com barra de pesquisa dedicada */
-            '<div class="card card-body stack" style="gap:14px;">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
-                '<strong style="font-size:15px;color:var(--text);">' + escapeHTML(t('leadershipTitle')) + '</strong>' +
-                '<div class="apple-search" style="max-width:320px;">' +
-                  searchIconSVG +
-                  '<input type="search" id="dash-leader-search" value="' + escapeHTML(state.dashLeaderSearch) + '" placeholder="' + escapeHTML(t('leaderSearchPlaceholder')) + '" />' +
-                '</div>' +
-              '</div>' +
-              '<div id="dash-leadership-list">' +
-                renderDashLeadershipHTML(scopedActive) +
-              '</div>' +
-            '</div>' +
 
             /* Acesso Rápido aos Alunos */
             '<div class="card">' +
@@ -5265,12 +5209,6 @@
           state.dashSearch = e.target.value;
           const box = document.getElementById('dash-students-list');
           if (box) box.innerHTML = renderDashStudentsHTML();
-          return;
-        }
-        if (id === 'dash-leader-search') {
-          state.dashLeaderSearch = e.target.value;
-          const box = document.getElementById('dash-leadership-list');
-          if (box) box.innerHTML = renderDashLeadershipHTML(getScopedActiveStudents());
           return;
         }
         if (id === 'stu-search') {
