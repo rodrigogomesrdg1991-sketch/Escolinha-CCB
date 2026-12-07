@@ -1,0 +1,4220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escolinha de Música CCB</title>
+  <!-- jsPDF carregado de forma assíncrona para nunca travar a abertura do app -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    /* =========================================================
+       1. VARIÁVEIS E RESET (DESIGN MINIMALISTA ESTILO APPLE)
+    ========================================================== */
+    :root {
+      --navy: #1d1d1f;
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --blue-light: #f0f7ff;
+      --blue-border: #cce4ff;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #1d1d1f;
+      --text-soft: #424245;
+      --muted: #86868b;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --green: #34c759;
+      --green-bg: #eefbf1;
+      --green-border: #b7ebc6;
+      --green-text: #1b6e32;
+      --red: #ff3b30;
+      --red-bg: #fff2f1;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.12);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.47;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================================
+       2. LAYOUT PRINCIPAL (HEADER, MAIN, NAV MOBILE)
+    ========================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      background: rgba(118, 118, 128, 0.1);
+      padding: 3px;
+      border-radius: 980px;
+    }
+
+    .desktop-nav button {
+      padding: 6px 16px;
+      border-radius: 980px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-soft);
+      transition: all 0.2s ease;
+    }
+
+    .desktop-nav button:hover {
+      color: var(--text);
+    }
+
+    .desktop-nav button.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-select {
+      padding: 7px 12px;
+      border-radius: 980px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      max-width: 175px;
+      cursor: pointer;
+    }
+
+    .app-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 96px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px env(safe-area-inset-bottom, 8px);
+    }
+
+    .mobile-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .mobile-nav button.active {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .app-main { padding: 28px 24px 48px; }
+    }
+
+    /* =========================================================
+       3. COMPONENTES REUTILIZÁVEIS (BOTÕES, CARDS, INPUTS)
+    ========================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 980px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-navy { background: var(--navy); color: #ffffff; }
+    .btn-navy:hover:not(:disabled) { background: #333336; }
+
+    .btn-soft { background: var(--blue-light); color: var(--blue); }
+    .btn-soft:hover:not(:disabled) { background: #e0efff; }
+
+    .btn-outline { background: #ffffff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f5f5f7; }
+
+    .btn-green { background: #28a745; color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: #218838; }
+
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover:not(:disabled) { background: #d97706; }
+
+    .btn-danger { background: var(--red); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: #d93025; }
+
+    .btn-danger-text { color: var(--red); padding: 6px 10px; }
+    .btn-danger-text:hover { background: var(--red-bg); }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-body { padding: 20px; }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .page-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    }
+
+    .select:disabled, .input:disabled {
+      background: #f5f5f7;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .inline-new-input {
+      margin-top: 8px;
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Barra de Pesquisa estilo Apple */
+    .apple-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .apple-search svg {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .apple-search input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 980px;
+      border: 1px solid transparent;
+      background: #f5f5f7;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .apple-search input:focus {
+      background: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    }
+
+    /* Faixa horizontal minimalista de Países */
+    .country-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+
+    .country-strip::-webkit-scrollbar { display: none; }
+
+    .country-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 980px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .country-pill:hover {
+      background: #fafafa;
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .country-pill.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .country-pill-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 980px;
+      background: #f5f5f7;
+      color: var(--text-soft);
+    }
+
+    .country-pill.active .country-pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 980px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-blue { background: var(--blue-light); color: var(--blue); }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-gray { background: #f2f2f7; color: var(--text-soft); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 980px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #f5f5f7;
+      color: var(--text-soft);
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover { background: #e8e8ed; }
+    .pill.active { background: var(--text); color: #ffffff; font-weight: 600; }
+
+    /* Grids */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      margin: 6px 0 4px;
+      line-height: 1.05;
+    }
+
+    .stat-hint { font-size: 12px; color: var(--muted); }
+
+    .cascade-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .cascade-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      .cascade-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .summary-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .summary-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .mini-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .mini-box-title {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fafafa;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .mini-list {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .mini-row:last-child { border-bottom: none; }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .students-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .list-row:last-child { border-bottom: none; }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Progresso Musical */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 980px;
+      background: #e8e8ed;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 980px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.green { background: var(--green); }
+
+    .subtabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(118, 118, 128, 0.12);
+      padding: 4px;
+      border-radius: 980px;
+      flex-wrap: wrap;
+    }
+
+    .subtab {
+      padding: 7px 16px;
+      border-radius: 980px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-soft);
+      transition: all 0.18s ease;
+    }
+
+    .subtab.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .theory-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .theory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .theory-item.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #c7c7cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    .theory-item.done .check-circle {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .hymn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+    }
+
+    .hymn-btn {
+      height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease;
+    }
+
+    .hymn-btn:active { transform: scale(0.92); }
+    .hymn-btn.st-0 { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+    .hymn-btn.st-1 { background: #fef08a; color: #854d0e; border-color: #eab308; }
+    .hymn-btn.st-2 { background: #059669; color: #ffffff; border-color: #047857; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28); }
+
+    /* Lista de Lições do Método com Checkbox */
+    .lesson-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: background 0.15s ease;
+    }
+
+    .lesson-row:last-child { border-bottom: none; }
+    .lesson-row.done { background: #f0fdf4; }
+
+    .lesson-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lesson-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #059669;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lesson-row.done .lesson-title {
+      color: #047857;
+      text-decoration: line-through;
+    }
+
+    /* =========================================================
+       4. MODAIS E TOAST
+    ========================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-box.sm { max-width: 440px; }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 2;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-body { padding: 20px 22px; }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 2;
+    }
+
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .form-section-title:first-child { margin-top: 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid .span-2 { grid-column: span 2; }
+    }
+
+    .minor-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .timeline-item {
+      background: #f5f5f7;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .timeline-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .timeline-item strong {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 980px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .toast { bottom: 28px; }
+    }
+
+    /* Impressão limpa (Fallback caso jsPDF esteja offline) */
+    #print-sheet { display: none; }
+
+    @media print {
+      body > *:not(#print-sheet) { display: none !important; }
+      #print-sheet {
+        display: block !important;
+        padding: 20px;
+        color: #000000;
+        background: #ffffff;
+        font-size: 12px;
+      }
+      #print-sheet h1 { font-size: 18px; margin-bottom: 4px; }
+      #print-sheet h2 { font-size: 14px; margin: 14px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+      #print-sheet p { margin-bottom: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Escolinha de Música CCB</div>
+          <span class="brand-sub" id="hdr-sub">Gestão Musical &amp; Portaria</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação Principal"></nav>
+
+      <div class="header-actions">
+        <select id="lang-selector" class="lang-select" aria-label="Idioma / País"></select>
+        <button type="button" class="btn btn-primary btn-sm" data-action="new-student" id="hdr-new-btn">+ Novo Aluno</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="app-main" id="app-root"></main>
+
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Navegação Mobile"></nav>
+
+  <!-- MODAL: CADASTRO / EDIÇÃO DE ALUNO -->
+  <div id="modal-student" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="ms-title">Novo Aluno</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <form id="form-student" class="modal-body">
+        <input type="hidden" id="f-id" />
+
+        <div class="form-section-title" id="ms-sec-basic">Dados do Aluno</div>
+        <div class="form-grid">
+          <div class="span-2">
+            <label class="label" for="f-nome" id="lbl-nome">Nome Completo *</label>
+            <input type="text" id="f-nome" class="input" required />
+          </div>
+          <div>
+            <label class="label" for="f-nasc" id="lbl-nasc">Data de Nascimento</label>
+            <input type="date" id="f-nasc" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-inst" id="lbl-inst">Instrumento *</label>
+            <select id="f-inst" class="select" required></select>
+            <input type="text" id="f-inst-new" class="input inline-new-input hidden" placeholder="Digite o nome do instrumento..." />
+          </div>
+          <div>
+            <label class="label" for="f-status" id="lbl-status">Status</label>
+            <select id="f-status" class="select">
+              <option value="Ativo">Ativo</option>
+              <option value="Afastado">Afastado</option>
+              <option value="Oficializado">Oficializado</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="f-teoria" id="lbl-teoria">Método Teórico</label>
+            <select id="f-teoria" class="select">
+              <option value="MSA">MSA (16 Fases)</option>
+              <option value="MTS">MTS (12 Módulos)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Trava automática para menores de 18 anos -->
+        <div id="minor-section" class="minor-box hidden">
+          <div style="font-size:12px;font-weight:700;color:var(--amber-text);margin-bottom:10px;" id="ms-minor-alert">
+            Menor de 18 anos — Dados obrigatórios do Responsável
+          </div>
+          <div class="form-grid">
+            <div class="span-2">
+              <label class="label" for="f-resp-nome" id="lbl-resp-nome">Nome do Responsável *</label>
+              <input type="text" id="f-resp-nome" class="input" />
+            </div>
+            <div>
+              <label class="label" for="f-resp-tel" id="lbl-resp-tel">Telefone / WhatsApp *</label>
+              <input type="tel" id="f-resp-tel" class="input" placeholder="+55 11 99999-9999" />
+            </div>
+            <div>
+              <label class="label" for="f-resp-end" id="lbl-resp-end">Endereço *</label>
+              <input type="text" id="f-resp-end" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-title" id="ms-sec-loc">Localidade</div>
+        <div class="form-grid">
+          <div>
+            <label class="label" for="f-pais" id="lbl-pais">País *</label>
+            <select id="f-pais" class="select" required></select>
+          </div>
+          <div>
+            <label class="label" for="f-estado" id="lbl-estado">Estado / Província</label>
+            <select id="f-estado" class="select"></select>
+            <input type="text" id="f-estado-new" class="input inline-new-input hidden" placeholder="Digite o novo Estado / Província..." />
+          </div>
+          <div>
+            <label class="label" for="f-cidade" id="lbl-cidade">Cidade</label>
+            <select id="f-cidade" class="select"></select>
+            <input type="text" id="f-cidade-new" class="input inline-new-input hidden" placeholder="Digite a nova Cidade..." />
+          </div>
+          <div>
+            <label class="label" for="f-casa" id="lbl-casa">Casa de Oração</label>
+            <select id="f-casa" class="select"></select>
+            <input type="text" id="f-casa-new" class="input inline-new-input hidden" placeholder="Digite a nova Casa de Oração..." />
+          </div>
+        </div>
+
+        <div class="form-section-title" id="ms-sec-lead">Liderança (Vinculada à Casa de Oração)</div>
+        <div class="form-grid">
+          <div>
+            <label class="label" for="f-regional" id="lbl-regional">Encarregado Regional</label>
+            <select id="f-regional" class="select"></select>
+            <input type="text" id="f-regional-new" class="input inline-new-input hidden" placeholder="Digite o nome do Regional..." />
+          </div>
+          <div>
+            <label class="label" for="f-local" id="lbl-local">Encarregado Local</label>
+            <select id="f-local" class="select"></select>
+            <input type="text" id="f-local-new" class="input inline-new-input hidden" placeholder="Digite o nome do Local..." />
+          </div>
+          <div class="span-2">
+            <label class="label" for="f-instrutor" id="lbl-instrutor">Instrutor</label>
+            <select id="f-instrutor" class="select"></select>
+            <input type="text" id="f-instrutor-new" class="input inline-new-input hidden" placeholder="Digite o nome do Instrutor..." />
+          </div>
+        </div>
+
+        <div class="form-section-title" id="ms-sec-milestones">Marcos da Jornada</div>
+        <div class="form-grid">
+          <div>
+            <label class="label" for="f-dt-inicio" id="lbl-dt-inicio">Início na Escolinha</label>
+            <input type="date" id="f-dt-inicio" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-dt-batismo" id="lbl-dt-batismo">Data de Batismo</label>
+            <input type="date" id="f-dt-batismo" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-dt-ensaios" id="lbl-dt-ensaios">Início nos Ensaios</label>
+            <input type="date" id="f-dt-ensaios" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-dt-rjm" id="lbl-dt-rjm">Início na RJM</label>
+            <input type="date" id="f-dt-rjm" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-dt-culto" id="lbl-dt-culto">Início no Culto Oficial</label>
+            <input type="date" id="f-dt-culto" class="input" />
+          </div>
+          <div>
+            <label class="label" for="f-dt-ofic" id="lbl-dt-ofic">Data da Oficialização</label>
+            <input type="date" id="f-dt-ofic" class="input" />
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin:20px -22px -20px;">
+          <button type="button" class="btn btn-outline" data-action="close-modal" id="ms-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="ms-save-btn">Salvar Aluno</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DO ALUNO -->
+  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mp-title">Perfil do Aluno</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <div class="modal-body" id="mp-body"></div>
+      <div class="modal-footer" id="mp-footer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAÍDA DA PORTARIA -->
+  <div id="modal-checkout" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mc-title">Registrar Saída</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <form id="form-checkout" class="modal-body stack" style="gap:14px;">
+        <input type="hidden" id="mc-att-id" />
+        <div id="mc-student-info" style="font-size:14px;color:var(--text-soft);"></div>
+        <div id="mc-quick-resp" class="hidden"></div>
+        <div>
+          <label class="label" for="mc-picked-by" id="lbl-picked-by">Quem buscou o aluno? *</label>
+          <input type="text" id="mc-picked-by" class="input" required placeholder="Ex: Mãe, Pai, Próprio aluno..." />
+        </div>
+        <div class="modal-footer" style="margin:6px -22px -20px;">
+          <button type="button" class="btn btn-outline" data-action="close-modal" id="mc-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-amber" id="mc-confirm-btn">Confirmar Saída</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="modal-delete" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="md-title">Excluir Aluno</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="md-text" style="font-size:14px;color:var(--text-soft);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal" id="md-cancel-btn">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="md-confirm-btn">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLHA DE IMPRESSÃO LIMPA (FALLBACK) -->
+  <div id="print-sheet"></div>
+
+  <!-- NOTIFICAÇÃO TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. CONSTANTES GLOBAIS (PAÍSES, IDIOMAS, BASES GEOGRÁFICAS)
+      ========================================================== */
+      const STORAGE_DATA_KEY = 'ccb_escolinha_v4_data';
+      const STORAGE_CATALOG_KEY = 'ccb_escolinha_v4_catalog';
+      const STORAGE_LANG_KEY = 'ccb_escolinha_v4_lang';
+      const ADD_NEW_VAL = '__ADD_NEW__';
+
+      const COUNTRIES = [
+        { code: 'BR', name: 'Brasil', flag: '🇧🇷', lang: 'pt' },
+        { code: 'ES', name: 'Espanha', flag: '🇪🇸', lang: 'es' },
+        { code: 'PT', name: 'Portugal', flag: '🇵🇹', lang: 'pt' },
+        { code: 'FR', name: 'França', flag: '🇫🇷', lang: 'fr' },
+        { code: 'IT', name: 'Itália', flag: '🇮🇹', lang: 'it' },
+        { code: 'CH', name: 'Suíça', flag: '🇨🇭', lang: 'de' },
+        { code: 'US', name: 'Estados Unidos', flag: '🇺🇸', lang: 'en' },
+        { code: 'JP', name: 'Japão', flag: '🇯🇵', lang: 'ja' },
+        { code: 'AF', name: 'África', flag: '🌍', lang: 'pt' },
+        { code: 'AR', name: 'Argentina', flag: '🇦🇷', lang: 'es' },
+        { code: 'PY', name: 'Paraguai', flag: '🇵🇾', lang: 'es' },
+        { code: 'VE', name: 'Venezuela', flag: '🇻🇪', lang: 'es' }
+      ];
+
+      const DEFAULT_GEO = {
+        'Brasil': {
+          'Acre': ['Rio Branco'],
+          'Alagoas': ['Maceió'],
+          'Amapá': ['Macapá'],
+          'Amazonas': ['Manaus'],
+          'Bahia': ['Salvador', 'Feira de Santana'],
+          'Ceará': ['Fortaleza'],
+          'Distrito Federal': ['Brasília'],
+          'Espírito Santo': ['Vitória', 'Vila Velha'],
+          'Goiás': ['Goiânia', 'Anápolis'],
+          'Maranhão': ['São Luís'],
+          'Mato Grosso': ['Cuiabá'],
+          'Mato Grosso do Sul': ['Campo Grande'],
+          'Minas Gerais': ['Belo Horizonte', 'Uberlândia', 'Contagem'],
+          'Pará': ['Belém'],
+          'Paraíba': ['João Pessoa'],
+          'Paraná': ['Curitiba', 'Londrina', 'Maringá'],
+          'Pernambuco': ['Recife'],
+          'Piauí': ['Teresina'],
+          'Rio de Janeiro': ['Rio de Janeiro', 'Niterói', 'Duque de Caxias'],
+          'Rio Grande do Norte': ['Natal'],
+          'Rio Grande do Sul': ['Porto Alegre', 'Caxias do Sul'],
+          'Rondônia': ['Porto Velho'],
+          'Roraima': ['Boa Vista'],
+          'Santa Catarina': ['Florianópolis', 'Joinville'],
+          'São Paulo': ['São Paulo', 'Campinas', 'Guarulhos', 'Santos', 'Sorocaba', 'Taquaritinga', 'Ribeirão Preto'],
+          'Sergipe': ['Aracaju'],
+          'Tocantins': ['Palmas']
+        },
+        'Espanha': {
+          'Madrid': ['Madrid', 'Alcalá de Henares'],
+          'Catalunha': ['Barcelona', 'Tarragona'],
+          'Comunidade Valenciana': ['Valência', 'Alicante'],
+          'Andaluzia': ['Sevilha', 'Málaga'],
+          'Galiza': ['Vigo', 'A Coruña']
+        },
+        'Portugal': {
+          'Lisboa': ['Lisboa', 'Sintra', 'Amadora'],
+          'Porto': ['Porto', 'Vila Nova de Gaia'],
+          'Braga': ['Braga', 'Guimarães'],
+          'Coimbra': ['Coimbra'],
+          'Faro': ['Faro', 'Portimão']
+        },
+        'França': {
+          'Île-de-France': ['Paris', 'Saint-Denis'],
+          'Auvergne-Rhône-Alpes': ['Lyon', 'Grenoble'],
+          'Provence-Alpes-Côte d’Azur': ['Marselha', 'Nice']
+        },
+        'Itália': {
+          'Lombardia': ['Milão', 'Brescia'],
+          'Lácio': ['Roma'],
+          'Piemonte': ['Turim'],
+          'Vêneto': ['Veneza', 'Verona']
+        },
+        'Suíça': {
+          'Zurique': ['Zurique'],
+          'Genebra': ['Genebra'],
+          'Vaud': ['Lausanne'],
+          'Berna': ['Berna'],
+          'Basileia': ['Basileia']
+        },
+        'Estados Unidos': {
+          'Flórida': ['Orlando', 'Miami', 'Pompano Beach'],
+          'Massachusetts': ['Boston', 'Framingham'],
+          'New Jersey': ['Newark', 'Elizabeth'],
+          'Califórnia': ['Los Angeles', 'San Diego'],
+          'Texas': ['Houston', 'Dallas']
+        },
+        'Japão': {
+          'Aichi': ['Nagoia', 'Toyota', 'Toyohashi'],
+          'Shizuoka': ['Hamamatsu', 'Iwata'],
+          'Gunma': ['Oizumi', 'Ota'],
+          'Tóquio': ['Tóquio']
+        },
+        'África': {
+          'Angola': ['Luanda', 'Benguela'],
+          'Moçambique': ['Maputo', 'Beira'],
+          'Cabo Verde': ['Praia'],
+          'África do Sul': ['Joanesburgo', 'Cidade do Cabo']
+        },
+        'Argentina': {
+          'Buenos Aires': ['Buenos Aires', 'La Plata'],
+          'Córdoba': ['Córdoba'],
+          'Santa Fe': ['Rosário'],
+          'Mendoza': ['Mendoza']
+        },
+        'Paraguai': {
+          'Central': ['Assunção', 'Luque'],
+          'Alto Paraná': ['Ciudad del Este'],
+          'Itapúa': ['Encarnación']
+        },
+        'Venezuela': {
+          'Distrito Capital': ['Caracas'],
+          'Zulia': ['Maracaibo'],
+          'Carabobo': ['Valência']
+        }
+      };
+
+      const INSTRUMENT_GROUPS = [
+        { label: 'Cordas', items: ['Violino', 'Viola', 'Violoncelo'] },
+        { label: 'Madeiras', items: ['Flauta', 'Oboé', "Oboé D'Amore", 'Corne Inglês', 'Fagote', 'Clarinete', 'Clarinete Alto', 'Clarinete Baixo', 'Saxofone Soprano', 'Saxofone Alto', 'Saxofone Tenor', 'Saxofone Barítono'] },
+        { label: 'Metais', items: ['Trompete', 'Cornet', 'Flugelhorn', 'Trompa', 'Trombone', 'Trombonito', 'Barítono', 'Eufônio', 'Tuba'] },
+        { label: 'Teclas', items: ['Órgão Eletrônico'] }
+      ];
+
+      /* =========================================================
+         2. TRADUÇÕES (7 IDIOMAS)
+      ========================================================== */
+      const I18N = {
+        pt: {
+          appTitle: 'Escolinha de Música CCB',
+          appSub: 'Gestão Musical & Portaria',
+          navHome: 'Início',
+          navGate: 'Portaria',
+          navStudents: 'Alunos',
+          navProgress: 'Progresso',
+          newStudent: 'Novo Aluno',
+          editStudent: 'Editar Aluno',
+          globalPanel: 'Painel Global',
+          globalSub: 'Resumo em tempo real ·',
+          openGateToday: 'Abrir Portaria de Hoje',
+          kpiActiveGlobal: 'Alunos Ativos',
+          kpiOfRegistered: 'de {n} cadastrados',
+          kpiPresentToday: 'Presentes Hoje',
+          kpiGateReg: 'registrados na portaria',
+          kpiWaitingExit: 'Aguardando Saída',
+          kpiStillInSchool: 'ainda na escolinha',
+          kpiOfficialized: 'Oficializados',
+          kpiCompletedJourney: 'jornada concluída',
+          allCountries: 'Todos os Países',
+          all: 'Todos',
+          allF: 'Todas',
+          country: 'País',
+          stateProv: 'Estado / Província',
+          city: 'Cidade',
+          prayerHouse: 'Casa de Oração',
+          clearFilters: 'Limpar filtros',
+          leadershipTitle: 'Liderança (Ativos)',
+          regionalOverseer: 'Encarregado Regional',
+          localOverseer: 'Encarregado Local',
+          instructor: 'Instrutor',
+          quickAccess: 'Acesso Rápido aos Alunos',
+          searchPlaceholder: 'Buscar nome, instrumento ou Casa de Oração...',
+          leaderSearchPlaceholder: 'Pesquisar Regional, Local ou Instrutor...',
+          noRecords: 'Nenhum registro encontrado.',
+          profile: 'Perfil',
+          viewProfile: 'Ver Perfil',
+          progress: 'Progresso',
+          pdf: 'PDF',
+          downloadPdf: 'Baixar Ficha PDF',
+          edit: 'Editar',
+          del: 'Excluir',
+          hymns: 'Hinos',
+          studentsTitle: 'Cadastro de Alunos',
+          studentsSub: 'Acompanhamento completo, responsáveis e jornada musical',
+          yearsOld: 'anos',
+          minor: 'Menor',
+          presences: 'Presenças',
+          statusActive: 'Ativo',
+          statusAway: 'Afastado',
+          statusOfficial: 'Oficializado',
+          gateTitle: 'Portaria — Controle de Entrada e Saída',
+          gateSub: 'Registre chegadas e quem buscou cada aluno hoje',
+          checkIn: 'Registrar Entrada',
+          checkOut: 'Registrar Saída',
+          inClass: 'Na Escolinha',
+          leftAt: 'Saiu às',
+          arrivedAt: 'Chegou às',
+          pickedBy: 'Buscado por',
+          whoPicked: 'Quem buscou o aluno?',
+          useGuardian: 'Usar responsável cadastrado',
+          confirmExit: 'Confirmar Saída',
+          progressTitle: 'Progresso Musical',
+          progressSub: 'MSA / MTS, Método do Instrumento e Grade dos 480 Hinos',
+          selectStudent: 'Selecionar Aluno',
+          tabTheory: 'Teoria (MSA / MTS)',
+          tabMethod: 'Método do Instrumento',
+          tabHymns: '480 Hinos',
+          phase: 'Fase',
+          module: 'Módulo',
+          completed: 'concluído',
+          methodName: 'Nome do Método',
+          methodPlaceholder: 'Ex: Rubank, Schmoll, Bona, Almeida Dias...',
+          lessonName: 'Lição / Página',
+          lessonObs: 'Observação do Instrutor',
+          addLesson: 'Adicionar Lição',
+          addLessonTitle: 'Adicionar Lição / Página',
+          registeredLessons: 'Lições Registradas',
+          dateLabel: 'Data',
+          saveBtn: 'Salvar',
+          addBtn: 'Adicionar',
+          removeBtn: 'Remover',
+          approved: 'Aprovados',
+          studying: 'Em estudo',
+          notStudied: 'Não estudados',
+          hymnNumber: 'Nº do hino',
+          hymnHint: 'Toque no número para alternar: Cinza (Não estudado) → Amarelo (Em estudo) → Verde (Aprovado)',
+          secBasic: 'Dados do Aluno',
+          secLoc: 'Localidade',
+          secLead: 'Liderança (Apenas da Casa de Oração)',
+          secMilestones: 'Marcos da Jornada',
+          minorAlert: 'Menor de 18 anos — Dados obrigatórios do Responsável',
+          fullName: 'Nome Completo *',
+          birthDate: 'Data de Nascimento',
+          instrument: 'Instrumento *',
+          status: 'Status',
+          theoryMethod: 'Método Teórico',
+          guardianName: 'Nome do Responsável *',
+          guardianPhone: 'Telefone / WhatsApp *',
+          guardianAddr: 'Endereço *',
+          dtStart: 'Início na Escolinha',
+          dtBaptism: 'Data de Batismo',
+          dtRehearsal: 'Início nos Ensaios',
+          dtRjm: 'Início na RJM',
+          dtService: 'Início no Culto Oficial',
+          dtOfficial: 'Data da Oficialização',
+          cancel: 'Cancelar',
+          saveStudent: 'Salvar Aluno',
+          selectOption: 'Selecione...',
+          selectHouseFirst: 'Selecione a Casa de Oração primeiro...',
+          addNewOpt: '➕ Adicionar novo...',
+          sendWhatsapp: 'Enviar Resumo WhatsApp',
+          callGuardian: 'WhatsApp do Responsável',
+          journeyTime: 'Tempo de Jornada',
+          daysPresent: 'Dias Presentes',
+          gateHistory: 'Histórico Recente na Portaria',
+          deleteTitle: 'Excluir Aluno',
+          deleteConfirm: 'Tem certeza que deseja excluir o cadastro de {name}? Esta ação não pode ser desfeita.',
+          toastSaved: 'Cadastro salvo com sucesso!',
+          toastDeleted: 'Aluno removido.',
+          toastCheckIn: 'Entrada registrada!',
+          toastCheckOut: 'Saída registrada!',
+          toastPdfReady: 'Ficha PDF gerada com sucesso!',
+          toastPdfPrint: 'Abrindo impressão limpa da ficha...',
+          toastLessonAdded: 'Lição adicionada!'
+        },
+        es: {
+          appTitle: 'Escuela de Música CCB',
+          appSub: 'Gestión Musical y Portería',
+          navHome: 'Inicio',
+          navGate: 'Portería',
+          navStudents: 'Alumnos',
+          navProgress: 'Progreso',
+          newStudent: 'Nuevo Alumno',
+          editStudent: 'Editar Alumno',
+          globalPanel: 'Panel Global',
+          globalSub: 'Resumen en tiempo real ·',
+          openGateToday: 'Abrir Portería de Hoy',
+          kpiActiveGlobal: 'Alumnos Activos',
+          kpiOfRegistered: 'de {n} registrados',
+          kpiPresentToday: 'Presentes Hoy',
+          kpiGateReg: 'registrados en portería',
+          kpiWaitingExit: 'Esperando Salida',
+          kpiStillInSchool: 'aún en la escuela',
+          kpiOfficialized: 'Oficializados',
+          kpiCompletedJourney: 'camino completado',
+          allCountries: 'Todos los Países',
+          all: 'Todos',
+          allF: 'Todas',
+          country: 'País',
+          stateProv: 'Estado / Provincia',
+          city: 'Ciudad',
+          prayerHouse: 'Casa de Oración',
+          clearFilters: 'Limpiar filtros',
+          leadershipTitle: 'Liderazgo (Activos)',
+          regionalOverseer: 'Encargado Regional',
+          localOverseer: 'Encargado Local',
+          instructor: 'Instructor',
+          quickAccess: 'Acceso Rápido a Alumnos',
+          searchPlaceholder: 'Buscar nombre, instrumento o Casa de Oración...',
+          leaderSearchPlaceholder: 'Buscar Regional, Local o Instructor...',
+          noRecords: 'No se encontraron registros.',
+          profile: 'Perfil',
+          viewProfile: 'Ver Perfil',
+          progress: 'Progreso',
+          pdf: 'PDF',
+          downloadPdf: 'Descargar Ficha PDF',
+          edit: 'Editar',
+          del: 'Eliminar',
+          hymns: 'Himnos',
+          studentsTitle: 'Registro de Alumnos',
+          studentsSub: 'Seguimiento completo, responsables y progreso musical',
+          yearsOld: 'años',
+          minor: 'Menor',
+          presences: 'Asistencias',
+          statusActive: 'Activo',
+          statusAway: 'Inactivo',
+          statusOfficial: 'Oficializado',
+          gateTitle: 'Portería — Control de Entrada y Salida',
+          gateSub: 'Registra llegadas y quién recogió a cada alumno hoy',
+          checkIn: 'Registrar Entrada',
+          checkOut: 'Registrar Salida',
+          inClass: 'En la Escuela',
+          leftAt: 'Salió a las',
+          arrivedAt: 'Llegó a las',
+          pickedBy: 'Recogido por',
+          whoPicked: '¿Quién recogió al alumno?',
+          useGuardian: 'Usar responsable registrado',
+          confirmExit: 'Confirmar Salida',
+          progressTitle: 'Progreso Musical',
+          progressSub: 'MSA / MTS, Método del Instrumento y 480 Himnos',
+          selectStudent: 'Seleccionar Alumno',
+          tabTheory: 'Teoría (MSA / MTS)',
+          tabMethod: 'Método del Instrumento',
+          tabHymns: '480 Himnos',
+          phase: 'Fase',
+          module: 'Módulo',
+          completed: 'completado',
+          methodName: 'Nombre del Método',
+          methodPlaceholder: 'Ej: Rubank, Schmoll, Bona...',
+          lessonName: 'Lección / Página',
+          lessonObs: 'Observación del Instructor',
+          addLesson: 'Agregar Lección',
+          approved: 'Aprobados',
+          studying: 'En estudio',
+          notStudied: 'No estudiados',
+          hymnNumber: 'Nº de himno',
+          hymnHint: 'Toca el número: Gris (No estudiado) → Amarillo (En estudio) → Verde (Aprobado)',
+          secBasic: 'Datos del Alumno',
+          secLoc: 'Ubicación',
+          secLead: 'Liderazgo (Solo de la Casa de Oración)',
+          secMilestones: 'Hitos del Camino',
+          minorAlert: 'Menor de 18 años — Datos obligatorios del Responsable',
+          fullName: 'Nombre Completo *',
+          birthDate: 'Fecha de Nacimiento',
+          instrument: 'Instrumento *',
+          status: 'Estado',
+          theoryMethod: 'Método Teórico',
+          guardianName: 'Nombre del Responsable *',
+          guardianPhone: 'Teléfono / WhatsApp *',
+          guardianAddr: 'Dirección *',
+          dtStart: 'Inicio en la Escuela',
+          dtBaptism: 'Fecha de Bautismo',
+          dtRehearsal: 'Inicio en Ensayos',
+          dtRjm: 'Inicio en RJM',
+          dtService: 'Inicio en Culto Oficial',
+          dtOfficial: 'Fecha de Oficialización',
+          cancel: 'Cancelar',
+          saveStudent: 'Guardar Alumno',
+          selectOption: 'Seleccionar...',
+          selectHouseFirst: 'Seleccione la Casa de Oración primero...',
+          addNewOpt: '➕ Agregar nuevo...',
+          sendWhatsapp: 'Enviar Resumen WhatsApp',
+          callGuardian: 'WhatsApp del Responsable',
+          journeyTime: 'Tiempo de Camino',
+          daysPresent: 'Días Presentes',
+          gateHistory: 'Historial Reciente de Portería',
+          deleteTitle: 'Eliminar Alumno',
+          deleteConfirm: '¿Seguro que desea eliminar a {name}? Esta acción no se puede deshacer.',
+          toastSaved: '¡Registro guardado!',
+          toastDeleted: 'Alumno eliminado.',
+          toastCheckIn: '¡Entrada registrada!',
+          toastCheckOut: '¡Salida registrada!',
+          toastPdfReady: '¡Ficha PDF descargada!',
+          toastPdfPrint: 'Abriendo impresión limpia...',
+          toastLessonAdded: '¡Lección agregada!'
+        },
+        fr: {
+          appTitle: 'École de Musique CCB',
+          appSub: 'Gestion Musicale & Accueil',
+          navHome: 'Accueil',
+          navGate: 'Entrées',
+          navStudents: 'Élèves',
+          navProgress: 'Progrès',
+          newStudent: 'Nouvel Élève',
+          editStudent: 'Modifier Élève',
+          globalPanel: 'Tableau Global',
+          globalSub: 'Aperçu en temps réel ·',
+          openGateToday: 'Ouvrir les Entrées',
+          kpiActiveGlobal: 'Élèves Actifs',
+          kpiOfRegistered: 'sur {n} inscrits',
+          kpiPresentToday: 'Présents Aujourd’hui',
+          kpiGateReg: 'enregistrés à l’entrée',
+          kpiWaitingExit: 'En attente de sortie',
+          kpiStillInSchool: 'encore à l’école',
+          kpiOfficialized: 'Officialisés',
+          kpiCompletedJourney: 'parcours terminé',
+          allCountries: 'Tous les Pays',
+          all: 'Tous',
+          allF: 'Toutes',
+          country: 'Pays',
+          stateProv: 'État / Province',
+          city: 'Ville',
+          prayerHouse: 'Maison de Prière',
+          clearFilters: 'Effacer les filtres',
+          leadershipTitle: 'Direction (Actifs)',
+          regionalOverseer: 'Responsable Régional',
+          localOverseer: 'Responsable Local',
+          instructor: 'Instructeur',
+          quickAccess: 'Accès Rapide aux Élèves',
+          searchPlaceholder: 'Rechercher nom, instrument ou Maison de Prière...',
+          leaderSearchPlaceholder: 'Rechercher Régional, Local ou Instructeur...',
+          noRecords: 'Aucun enregistrement trouvé.',
+          profile: 'Profil',
+          viewProfile: 'Voir Profil',
+          progress: 'Progrès',
+          pdf: 'PDF',
+          downloadPdf: 'Télécharger PDF',
+          edit: 'Modifier',
+          del: 'Supprimer',
+          hymns: 'Cantiques',
+          studentsTitle: 'Registre des Élèves',
+          studentsSub: 'Suivi complet, responsables et parcours musical',
+          yearsOld: 'ans',
+          minor: 'Mineur',
+          presences: 'Présences',
+          statusActive: 'Actif',
+          statusAway: 'Inactif',
+          statusOfficial: 'Officialisé',
+          gateTitle: 'Accueil — Entrées et Sorties',
+          gateSub: 'Enregistrez les arrivées et qui a récupéré chaque élève',
+          checkIn: 'Entrée',
+          checkOut: 'Sortie',
+          inClass: 'À l’école',
+          leftAt: 'Sorti à',
+          arrivedAt: 'Arrivé à',
+          pickedBy: 'Récupéré par',
+          whoPicked: 'Qui a récupéré l’élève ?',
+          useGuardian: 'Utiliser le responsable',
+          confirmExit: 'Confirmer Sortie',
+          progressTitle: 'Progrès Musical',
+          progressSub: 'MSA / MTS, Méthode et 480 Cantiques',
+          selectStudent: 'Choisir un Élève',
+          tabTheory: 'Théorie (MSA / MTS)',
+          tabMethod: 'Méthode d’Instrument',
+          tabHymns: '480 Cantiques',
+          phase: 'Phase',
+          module: 'Module',
+          completed: 'terminé',
+          methodName: 'Nom de la Méthode',
+          methodPlaceholder: 'Ex: Rubank, Schmoll, Bona...',
+          lessonName: 'Leçon / Page',
+          lessonObs: 'Note de l’instructeur',
+          addLesson: 'Ajouter Leçon',
+          approved: 'Approuvés',
+          studying: 'En étude',
+          notStudied: 'Non étudiés',
+          hymnNumber: 'N° cantique',
+          hymnHint: 'Touchez : Gris (Non étudié) → Jaune (En étude) → Vert (Approuvé)',
+          secBasic: 'Données de l’Élève',
+          secLoc: 'Localisation',
+          secLead: 'Direction (Maison de Prière)',
+          secMilestones: 'Étapes du Parcours',
+          minorAlert: 'Mineur (< 18 ans) — Données du Responsable requises',
+          fullName: 'Nom Complet *',
+          birthDate: 'Date de Naissance',
+          instrument: 'Instrument *',
+          status: 'Statut',
+          theoryMethod: 'Méthode Théorique',
+          guardianName: 'Nom du Responsable *',
+          guardianPhone: 'Téléphone / WhatsApp *',
+          guardianAddr: 'Adresse *',
+          dtStart: 'Début à l’école',
+          dtBaptism: 'Date de Baptême',
+          dtRehearsal: 'Début Répétitions',
+          dtRjm: 'Début RJM',
+          dtService: 'Début Culte Officiel',
+          dtOfficial: 'Date d’Officialisation',
+          cancel: 'Annuler',
+          saveStudent: 'Enregistrer',
+          selectOption: 'Sélectionner...',
+          selectHouseFirst: 'Sélectionnez d’abord la Maison de Prière...',
+          addNewOpt: '➕ Ajouter nouveau...',
+          sendWhatsapp: 'Envoyer Résumé WhatsApp',
+          callGuardian: 'WhatsApp du Responsable',
+          journeyTime: 'Temps de Parcours',
+          daysPresent: 'Jours Présents',
+          gateHistory: 'Historique Récent',
+          deleteTitle: 'Supprimer Élève',
+          deleteConfirm: 'Voulez-vous vraiment supprimer {name} ?',
+          toastSaved: 'Enregistré avec succès !',
+          toastDeleted: 'Élève supprimé.',
+          toastCheckIn: 'Entrée enregistrée !',
+          toastCheckOut: 'Sortie enregistrée !',
+          toastPdfReady: 'PDF téléchargé !',
+          toastPdfPrint: 'Ouverture de l’impression...',
+          toastLessonAdded: 'Leçon ajoutée !'
+        },
+        it: {
+          appTitle: 'Scuola di Musica CCB',
+          appSub: 'Gestione Musicale & Ingressi',
+          navHome: 'Home',
+          navGate: 'Ingressi',
+          navStudents: 'Allievi',
+          navProgress: 'Progressi',
+          newStudent: 'Nuovo Allievo',
+          editStudent: 'Modifica Allievo',
+          globalPanel: 'Pannello Globale',
+          globalSub: 'Riepilogo in tempo reale ·',
+          openGateToday: 'Apri Ingressi di Oggi',
+          kpiActiveGlobal: 'Allievi Attivi',
+          kpiOfRegistered: 'di {n} registrati',
+          kpiPresentToday: 'Presenti Oggi',
+          kpiGateReg: 'registrati all’ingresso',
+          kpiWaitingExit: 'In attesa di uscita',
+          kpiStillInSchool: 'ancora a scuola',
+          kpiOfficialized: 'Ufficializzati',
+          kpiCompletedJourney: 'percorso completato',
+          allCountries: 'Tutti i Paesi',
+          all: 'Tutti',
+          allF: 'Tutte',
+          country: 'Paese',
+          stateProv: 'Regione / Provincia',
+          city: 'Città',
+          prayerHouse: 'Casa di Preghiera',
+          clearFilters: 'Cancella filtri',
+          leadershipTitle: 'Dirigenza (Attivi)',
+          regionalOverseer: 'Incaricato Regionale',
+          localOverseer: 'Incaricato Locale',
+          instructor: 'Istruttore',
+          quickAccess: 'Accesso Rapido agli Allievi',
+          searchPlaceholder: 'Cerca nome, strumento o Casa di Preghiera...',
+          leaderSearchPlaceholder: 'Cerca Regionale, Locale o Istruttore...',
+          noRecords: 'Nessun risultato trovato.',
+          profile: 'Profilo',
+          viewProfile: 'Vedi Profilo',
+          progress: 'Progressi',
+          pdf: 'PDF',
+          downloadPdf: 'Scarica Scheda PDF',
+          edit: 'Modifica',
+          del: 'Elimina',
+          hymns: 'Inni',
+          studentsTitle: 'Anagrafica Allievi',
+          studentsSub: 'Monitoraggio completo, tutori e percorso musicale',
+          yearsOld: 'anni',
+          minor: 'Minore',
+          presences: 'Presenze',
+          statusActive: 'Attivo',
+          statusAway: 'Inattivo',
+          statusOfficial: 'Ufficializzato',
+          gateTitle: 'Ingressi — Entrate e Uscite',
+          gateSub: 'Registra arrivi e chi ha ritirato l’allievo oggi',
+          checkIn: 'Registra Entrata',
+          checkOut: 'Registra Uscita',
+          inClass: 'A Scuola',
+          leftAt: 'Uscito alle',
+          arrivedAt: 'Arrivato alle',
+          pickedBy: 'Ritirato da',
+          whoPicked: 'Chi ha ritirato l’allievo?',
+          useGuardian: 'Usa responsabile registrato',
+          confirmExit: 'Conferma Uscita',
+          progressTitle: 'Progressi Musicali',
+          progressSub: 'MSA / MTS, Metodo e 480 Inni',
+          selectStudent: 'Seleziona Allievo',
+          tabTheory: 'Teoria (MSA / MTS)',
+          tabMethod: 'Metodo Strumento',
+          tabHymns: '480 Inni',
+          phase: 'Fase',
+          module: 'Modulo',
+          completed: 'completato',
+          methodName: 'Nome del Metodo',
+          methodPlaceholder: 'Es: Rubank, Schmoll, Bona...',
+          lessonName: 'Lezione / Pagina',
+          lessonObs: 'Nota dell’istruttore',
+          addLesson: 'Aggiungi Lezione',
+          approved: 'Approvati',
+          studying: 'In studio',
+          notStudied: 'Non studiati',
+          hymnNumber: 'N° inno',
+          hymnHint: 'Tocca: Grigio (Non studiato) → Giallo (In studio) → Verde (Approvato)',
+          secBasic: 'Dati dell’Allievo',
+          secLoc: 'Località',
+          secLead: 'Dirigenza (Casa di Preghiera)',
+          secMilestones: 'Tappe del Percorso',
+          minorAlert: 'Minore di 18 anni — Dati del Responsabile obbligatori',
+          fullName: 'Nome Completo *',
+          birthDate: 'Data di Nascita',
+          instrument: 'Strumento *',
+          status: 'Stato',
+          theoryMethod: 'Metodo Teorico',
+          guardianName: 'Nome del Responsabile *',
+          guardianPhone: 'Telefono / WhatsApp *',
+          guardianAddr: 'Indirizzo *',
+          dtStart: 'Inizio Scuola',
+          dtBaptism: 'Data Battesimo',
+          dtRehearsal: 'Inizio Prove',
+          dtRjm: 'Inizio RJM',
+          dtService: 'Inizio Culto Ufficiale',
+          dtOfficial: 'Data Ufficializzazione',
+          cancel: 'Annulla',
+          saveStudent: 'Salva Allievo',
+          selectOption: 'Seleziona...',
+          selectHouseFirst: 'Seleziona prima la Casa di Preghiera...',
+          addNewOpt: '➕ Aggiungi nuovo...',
+          sendWhatsapp: 'Invia Riepilogo WhatsApp',
+          callGuardian: 'WhatsApp Responsabile',
+          journeyTime: 'Durata Percorso',
+          daysPresent: 'Giorni Presenti',
+          gateHistory: 'Storico Ingressi Recenti',
+          deleteTitle: 'Elimina Allievo',
+          deleteConfirm: 'Eliminare definitivamente {name}?',
+          toastSaved: 'Salvato con successo!',
+          toastDeleted: 'Allievo rimosso.',
+          toastCheckIn: 'Entrata registrata!',
+          toastCheckOut: 'Uscita registrata!',
+          toastPdfReady: 'Scheda PDF scaricata!',
+          toastPdfPrint: 'Apertura stampa...',
+          toastLessonAdded: 'Lezione aggiunta!'
+        },
+        de: {
+          appTitle: 'CCB Musikschule',
+          appSub: 'Musikverwaltung & Eingang',
+          navHome: 'Start',
+          navGate: 'Eingang',
+          navStudents: 'Schüler',
+          navProgress: 'Fortschritt',
+          newStudent: 'Neuer Schüler',
+          editStudent: 'Schüler bearbeiten',
+          globalPanel: 'Globales Dashboard',
+          globalSub: 'Echtzeit-Übersicht ·',
+          openGateToday: 'Eingang heute öffnen',
+          kpiActiveGlobal: 'Aktive Schüler',
+          kpiOfRegistered: 'von {n} registriert',
+          kpiPresentToday: 'Heute anwesend',
+          kpiGateReg: 'am Eingang erfasst',
+          kpiWaitingExit: 'Noch vor Ort',
+          kpiStillInSchool: 'noch in der Schule',
+          kpiOfficialized: 'Offizialisiert',
+          kpiCompletedJourney: 'Weg abgeschlossen',
+          allCountries: 'Alle Länder',
+          all: 'Alle',
+          allF: 'Alle',
+          country: 'Land',
+          stateProv: 'Kanton / Bundesland',
+          city: 'Stadt',
+          prayerHouse: 'Gebetshaus',
+          clearFilters: 'Filter zurücksetzen',
+          leadershipTitle: 'Leitung (Aktive)',
+          regionalOverseer: 'Regionalleiter',
+          localOverseer: 'Ortsleiter',
+          instructor: 'Lehrer',
+          quickAccess: 'Schnellzugriff Schüler',
+          searchPlaceholder: 'Name, Instrument oder Gebetshaus suchen...',
+          leaderSearchPlaceholder: 'Regional-, Ortsleiter oder Lehrer suchen...',
+          noRecords: 'Keine Einträge gefunden.',
+          profile: 'Profil',
+          viewProfile: 'Profil ansehen',
+          progress: 'Fortschritt',
+          pdf: 'PDF',
+          downloadPdf: 'PDF herunterladen',
+          edit: 'Bearbeiten',
+          del: 'Löschen',
+          hymns: 'Lieder',
+          studentsTitle: 'Schülerverzeichnis',
+          studentsSub: 'Vollständige Verwaltung und musikalischer Weg',
+          yearsOld: 'Jahre',
+          minor: 'Minderjährig',
+          presences: 'Anwesenheiten',
+          statusActive: 'Aktiv',
+          statusAway: 'Inaktiv',
+          statusOfficial: 'Offizialisiert',
+          gateTitle: 'Eingang — An- und Abmeldung',
+          gateSub: 'Ankunft und Abholung der Schüler erfassen',
+          checkIn: 'Einchecken',
+          checkOut: 'Auschecken',
+          inClass: 'Anwesend',
+          leftAt: 'Gegangen um',
+          arrivedAt: 'Angekommen um',
+          pickedBy: 'Abgeholt von',
+          whoPicked: 'Wer hat den Schüler abgeholt?',
+          useGuardian: 'Erziehungsberechtigten verwenden',
+          confirmExit: 'Abmeldung bestätigen',
+          progressTitle: 'Musikalischer Fortschritt',
+          progressSub: 'MSA / MTS, Instrumentenmethode und 480 Lieder',
+          selectStudent: 'Schüler wählen',
+          tabTheory: 'Theorie (MSA / MTS)',
+          tabMethod: 'Methode',
+          tabHymns: '480 Lieder',
+          phase: 'Phase',
+          module: 'Modul',
+          completed: 'abgeschlossen',
+          methodName: 'Name der Methode',
+          methodPlaceholder: 'z.B. Rubank, Schmoll, Bona...',
+          lessonName: 'Lektion / Seite',
+          lessonObs: 'Notiz des Lehrers',
+          addLesson: 'Lektion hinzufügen',
+          approved: 'Bestanden',
+          studying: 'In Übung',
+          notStudied: 'Offen',
+          hymnNumber: 'Lied-Nr.',
+          hymnHint: 'Tippen: Grau (Offen) → Gelb (In Übung) → Grün (Bestanden)',
+          secBasic: 'Schülerdaten',
+          secLoc: 'Standort',
+          secLead: 'Leitung (Nur dieses Gebetshaus)',
+          secMilestones: 'Meilensteine',
+          minorAlert: 'Unter 18 Jahre — Angaben zum Erziehungsberechtigten erforderlich',
+          fullName: 'Vollständiger Name *',
+          birthDate: 'Geburtsdatum',
+          instrument: 'Instrument *',
+          status: 'Status',
+          theoryMethod: 'Theoriemethode',
+          guardianName: 'Erziehungsberechtigter *',
+          guardianPhone: 'Telefon / WhatsApp *',
+          guardianAddr: 'Adresse *',
+          dtStart: 'Beginn Musikschule',
+          dtBaptism: 'Taufdatum',
+          dtRehearsal: 'Beginn Proben',
+          dtRjm: 'Beginn Jugendgottesdienst',
+          dtService: 'Beginn Gottesdienst',
+          dtOfficial: 'Offizialisierung',
+          cancel: 'Abbrechen',
+          saveStudent: 'Speichern',
+          selectOption: 'Auswählen...',
+          selectHouseFirst: 'Zuerst Gebetshaus auswählen...',
+          addNewOpt: '➕ Neu hinzufügen...',
+          sendWhatsapp: 'WhatsApp Zusammenfassung',
+          callGuardian: 'WhatsApp Eltern',
+          journeyTime: 'Gesamtdauer',
+          daysPresent: 'Anwesenheitstage',
+          gateHistory: 'Letzte Einträge',
+          deleteTitle: 'Schüler löschen',
+          deleteConfirm: '{name} wirklich löschen?',
+          toastSaved: 'Gespeichert!',
+          toastDeleted: 'Schüler gelöscht.',
+          toastCheckIn: 'Eingecheckt!',
+          toastCheckOut: 'Ausgecheckt!',
+          toastPdfReady: 'PDF erstellt!',
+          toastPdfPrint: 'Druckansicht wird geöffnet...',
+          toastLessonAdded: 'Lektion hinzugefügt!'
+        },
+        en: {
+          appTitle: 'CCB Music School',
+          appSub: 'Music Progress & Attendance',
+          navHome: 'Home',
+          navGate: 'Check-In',
+          navStudents: 'Students',
+          navProgress: 'Progress',
+          newStudent: 'New Student',
+          editStudent: 'Edit Student',
+          globalPanel: 'Global Dashboard',
+          globalSub: 'Real-time overview ·',
+          openGateToday: 'Open Today’s Check-In',
+          kpiActiveGlobal: 'Active Students',
+          kpiOfRegistered: 'of {n} registered',
+          kpiPresentToday: 'Present Today',
+          kpiGateReg: 'checked in today',
+          kpiWaitingExit: 'Awaiting Pickup',
+          kpiStillInSchool: 'still in class',
+          kpiOfficialized: 'Officialized',
+          kpiCompletedJourney: 'completed journey',
+          allCountries: 'All Countries',
+          all: 'All',
+          allF: 'All',
+          country: 'Country',
+          stateProv: 'State / Province',
+          city: 'City',
+          prayerHouse: 'Prayer House',
+          clearFilters: 'Clear filters',
+          leadershipTitle: 'Leadership (Active)',
+          regionalOverseer: 'Regional Overseer',
+          localOverseer: 'Local Overseer',
+          instructor: 'Instructor',
+          quickAccess: 'Quick Student Access',
+          searchPlaceholder: 'Search name, instrument or Prayer House...',
+          leaderSearchPlaceholder: 'Search Regional, Local or Instructor...',
+          noRecords: 'No records found.',
+          profile: 'Profile',
+          viewProfile: 'View Profile',
+          progress: 'Progress',
+          pdf: 'PDF',
+          downloadPdf: 'Download PDF Report',
+          edit: 'Edit',
+          del: 'Delete',
+          hymns: 'Hymns',
+          studentsTitle: 'Student Directory',
+          studentsSub: 'Profiles, guardians and musical milestones',
+          yearsOld: 'yrs',
+          minor: 'Minor',
+          presences: 'Attendances',
+          statusActive: 'Active',
+          statusAway: 'Inactive',
+          statusOfficial: 'Officialized',
+          gateTitle: 'Check-In & Pickup Control',
+          gateSub: 'Track arrivals and who picked up each student today',
+          checkIn: 'Check In',
+          checkOut: 'Check Out',
+          inClass: 'In Class',
+          leftAt: 'Left at',
+          arrivedAt: 'Arrived at',
+          pickedBy: 'Picked up by',
+          whoPicked: 'Who picked up the student?',
+          useGuardian: 'Use registered guardian',
+          confirmExit: 'Confirm Pickup',
+          progressTitle: 'Musical Progress',
+          progressSub: 'MSA / MTS, Instrument Method and 480 Hymns',
+          selectStudent: 'Select Student',
+          tabTheory: 'Theory (MSA / MTS)',
+          tabMethod: 'Instrument Method',
+          tabHymns: '480 Hymns',
+          phase: 'Phase',
+          module: 'Module',
+          completed: 'completed',
+          methodName: 'Method Book',
+          methodPlaceholder: 'e.g. Rubank, Schmoll, Bona...',
+          lessonName: 'Lesson / Page',
+          lessonObs: 'Instructor note',
+          addLesson: 'Add Lesson',
+          approved: 'Approved',
+          studying: 'Studying',
+          notStudied: 'Not studied',
+          hymnNumber: 'Hymn #',
+          hymnHint: 'Tap number: Gray (Not studied) → Yellow (Studying) → Green (Approved)',
+          secBasic: 'Student Information',
+          secLoc: 'Location',
+          secLead: 'Leadership (Prayer House Only)',
+          secMilestones: 'Journey Milestones',
+          minorAlert: 'Under 18 — Guardian information required',
+          fullName: 'Full Name *',
+          birthDate: 'Date of Birth',
+          instrument: 'Instrument *',
+          status: 'Status',
+          theoryMethod: 'Theory Method',
+          guardianName: 'Guardian Name *',
+          guardianPhone: 'Phone / WhatsApp *',
+          guardianAddr: 'Address *',
+          dtStart: 'Started Music School',
+          dtBaptism: 'Baptism Date',
+          dtRehearsal: 'Started Rehearsals',
+          dtRjm: 'Started Youth Service',
+          dtService: 'Started Official Service',
+          dtOfficial: 'Officialization Date',
+          cancel: 'Cancel',
+          saveStudent: 'Save Student',
+          selectOption: 'Select...',
+          selectHouseFirst: 'Select Prayer House first...',
+          addNewOpt: '➕ Add new...',
+          sendWhatsapp: 'Share on WhatsApp',
+          callGuardian: 'Guardian WhatsApp',
+          journeyTime: 'Journey Duration',
+          daysPresent: 'Days Present',
+          gateHistory: 'Recent Check-In History',
+          deleteTitle: 'Delete Student',
+          deleteConfirm: 'Are you sure you want to delete {name}?',
+          toastSaved: 'Saved successfully!',
+          toastDeleted: 'Student deleted.',
+          toastCheckIn: 'Checked in!',
+          toastCheckOut: 'Checked out!',
+          toastPdfReady: 'PDF Report downloaded!',
+          toastPdfPrint: 'Opening clean print view...',
+          toastLessonAdded: 'Lesson added!'
+        },
+        ja: {
+          appTitle: 'CCB 音楽教室',
+          appSub: '学習進捗・入退室管理',
+          navHome: 'ホーム',
+          navGate: '入退室',
+          navStudents: '生徒',
+          navProgress: '進捗',
+          newStudent: '新規登録',
+          editStudent: '生徒を編集',
+          globalPanel: 'グローバルパネル',
+          globalSub: 'リアルタイム集計 ·',
+          openGateToday: '本日の入退室を開く',
+          kpiActiveGlobal: '在籍生徒数',
+          kpiOfRegistered: '登録 {n} 名中',
+          kpiPresentToday: '本日の出席',
+          kpiGateReg: '入室記録済み',
+          kpiWaitingExit: '退室待ち',
+          kpiStillInSchool: '教室に滞在中',
+          kpiOfficialized: '正式認定済み',
+          kpiCompletedJourney: '課程修了',
+          allCountries: 'すべての国',
+          all: 'すべて',
+          allF: 'すべて',
+          country: '国',
+          stateProv: '都道府県 / 州',
+          city: '市区町村',
+          prayerHouse: '礼拝堂',
+          clearFilters: 'フィルターを解除',
+          leadershipTitle: '指導者（在籍生徒）',
+          regionalOverseer: '地域責任者',
+          localOverseer: '現地責任者',
+          instructor: '講師',
+          quickAccess: '生徒クイックアクセス',
+          searchPlaceholder: '氏名、楽器、礼拝堂で検索...',
+          leaderSearchPlaceholder: '地域責任者・現地責任者・講師を検索...',
+          noRecords: '記録がありません。',
+          profile: '詳細',
+          viewProfile: '詳細を見る',
+          progress: '進捗',
+          pdf: 'PDF',
+          downloadPdf: 'PDFをダウンロード',
+          edit: '編集',
+          del: '削除',
+          hymns: '讃美歌',
+          studentsTitle: '生徒一覧',
+          studentsSub: '保護者情報と音楽学習の歩み',
+          yearsOld: '歳',
+          minor: '未成年',
+          presences: '出席日数',
+          statusActive: '在籍中',
+          statusAway: '休会',
+          statusOfficial: '認定済',
+          gateTitle: '入退室管理',
+          gateSub: '本日の到着と迎えに来た方を記録',
+          checkIn: '入室を記録',
+          checkOut: '退室を記録',
+          inClass: '在室中',
+          leftAt: '退室',
+          arrivedAt: '入室',
+          pickedBy: 'お迎え',
+          whoPicked: 'どなたが迎えに来ましたか？',
+          useGuardian: '登録済みの保護者を使用',
+          confirmExit: '退室を確定',
+          progressTitle: '学習進捗',
+          progressSub: 'MSA / MTS、教本、讃美歌480曲',
+          selectStudent: '生徒を選択',
+          tabTheory: '楽典 (MSA / MTS)',
+          tabMethod: '楽器教本',
+          tabHymns: '讃美歌 480曲',
+          phase: 'フェーズ',
+          module: 'モジュール',
+          completed: '完了',
+          methodName: '教本名',
+          methodPlaceholder: '例: Rubank, Schmoll, Bona...',
+          lessonName: 'レッスン / ページ',
+          lessonObs: '講師メモ',
+          addLesson: 'レッスン追加',
+          approved: '合格',
+          studying: '練習中',
+          notStudied: '未着手',
+          hymnNumber: '讃美歌番号',
+          hymnHint: '番号をタップ：灰（未着手）→ 黄（練習中）→ 緑（合格）',
+          secBasic: '生徒情報',
+          secLoc: '所在地',
+          secLead: '指導者（この礼拝堂のみ）',
+          secMilestones: '歩み・記念日',
+          minorAlert: '18歳未満 — 保護者情報の入力が必要です',
+          fullName: '氏名 *',
+          birthDate: '生年月日',
+          instrument: '楽器 *',
+          status: 'ステータス',
+          theoryMethod: '楽典メソッド',
+          guardianName: '保護者氏名 *',
+          guardianPhone: '電話番号 / WhatsApp *',
+          guardianAddr: '住所 *',
+          dtStart: '入校日',
+          dtBaptism: 'バプテスマ日',
+          dtRehearsal: '練習開始日',
+          dtRjm: '青少年集会開始日',
+          dtService: '礼拝演奏開始日',
+          dtOfficial: '正式認定日',
+          cancel: 'キャンセル',
+          saveStudent: '保存',
+          selectOption: '選択してください...',
+          selectHouseFirst: '先に礼拝堂を選択してください...',
+          addNewOpt: '➕ 新規追加...',
+          sendWhatsapp: 'WhatsAppで共有',
+          callGuardian: '保護者にWhatsApp',
+          journeyTime: '学習期間',
+          daysPresent: '出席日数',
+          gateHistory: '最近の入退室履歴',
+          deleteTitle: '生徒を削除',
+          deleteConfirm: '{name} のデータを削除しますか？',
+          toastSaved: '保存しました！',
+          toastDeleted: '削除しました。',
+          toastCheckIn: '入室を記録しました！',
+          toastCheckOut: '退室を記録しました！',
+          toastPdfReady: 'PDFを作成しました！',
+          toastPdfPrint: '印刷画面を開きます...',
+          toastLessonAdded: 'レッスンを追加しました！'
+        }
+      };
+
+      /* =========================================================
+         3. DADOS INICIAIS (SEED), PERSISTÊNCIA E NORMALIZAÇÃO
+      ========================================================== */
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function getNowTime() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function getCasaKey(pais, estado, cidade, casa) {
+        if (!pais || !casa) return '';
+        return [pais.trim(), (estado || '').trim(), (cidade || '').trim(), casa.trim()].join('|');
+      }
+
+      function normalizeStudent(s) {
+        const out = Object.assign({
+          id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          nome: '',
+          dataNascimento: '',
+          instrumento: '',
+          pais: 'Brasil',
+          estadoProvincia: '',
+          cidade: '',
+          casaOracao: '',
+          encarregadoRegional: '',
+          encarregadoLocal: '',
+          instrutor: '',
+          status: 'Ativo',
+          responsavelNome: '',
+          responsavelTelefone: '',
+          responsavelEndereco: '',
+          dataInicio: getTodayISO(),
+          dataBatismo: '',
+          inicioEnsaios: '',
+          inicioRJM: '',
+          inicioCulto: '',
+          dataOficializacao: '',
+          diasPresentes: 0,
+          theoryType: 'MSA',
+          msa: {},
+          mts: {},
+          metodoNome: '',
+          metodoLicoes: [],
+          hinos: {}
+        }, s || {});
+
+        if (!out.msa || typeof out.msa !== 'object') out.msa = {};
+        if (!out.mts || typeof out.mts !== 'object') out.mts = {};
+        if (!Array.isArray(out.metodoLicoes)) out.metodoLicoes = [];
+        if (!out.hinos || typeof out.hinos !== 'object') out.hinos = {};
+        if (typeof out.diasPresentes !== 'number') out.diasPresentes = Number(out.diasPresentes) || 0;
+        return out;
+      }
+
+      function createSeedData() {
+        const today = getTodayISO();
+        return {
+          students: [
+            normalizeStudent({
+              id: 'stu_seed_1',
+              nome: 'Lucas Gabriel Silva',
+              dataNascimento: '2012-05-14',
+              instrumento: 'Violino',
+              pais: 'Brasil',
+              estadoProvincia: 'São Paulo',
+              cidade: 'São Paulo',
+              casaOracao: 'Brás - Central',
+              encarregadoRegional: 'Ir. José Carlos',
+              encarregadoLocal: 'Ir. Marcos Antônio',
+              instrutor: 'Ir. Daniel Oliveira',
+              status: 'Ativo',
+              responsavelNome: 'Maria Aparecida Silva',
+              responsavelTelefone: '+55 11 98765-4321',
+              responsavelEndereco: 'Rua das Flores, 120 - Brás',
+              dataInicio: '2025-02-10',
+              dataBatismo: '',
+              inicioEnsaios: '2026-01-18',
+              inicioRJM: '2026-03-01',
+              inicioCulto: '',
+              dataOficializacao: '',
+              diasPresentes: 42,
+              theoryType: 'MSA',
+              msa: { 1: '2025-03-01', 2: '2025-04-12', 3: '2025-06-05', 4: '2025-08-20', 5: '2025-11-10' },
+              metodoNome: 'Laoureux Vol. 1',
+              metodoLicoes: [
+                { id: 'l1', titulo: 'Lição 12 - Cordas soltas', data: '2025-05-10', obs: 'Boa postura de arco' },
+                { id: 'l2', titulo: 'Lição 24 - Escala de Sol Maior', data: '2025-09-14', obs: 'Afinação firme' }
+              ],
+              hinos: { 1: 2, 2: 2, 5: 2, 10: 1, 14: 2, 23: 1, 45: 2 }
+            }),
+            normalizeStudent({
+              id: 'stu_seed_2',
+              nome: 'Mateo Fernández',
+              dataNascimento: '2004-09-22',
+              instrumento: 'Trompete',
+              pais: 'Espanha',
+              estadoProvincia: 'Madrid',
+              cidade: 'Madrid',
+              casaOracao: 'Madrid - Centro',
+              encarregadoRegional: 'Ir. Antonio Ruiz',
+              encarregadoLocal: 'Ir. Carlos Mendoza',
+              instrutor: 'Ir. Javier Morales',
+              status: 'Ativo',
+              dataInicio: '2024-08-05',
+              dataBatismo: '2023-11-12',
+              inicioEnsaios: '2025-03-10',
+              inicioRJM: '2025-05-04',
+              inicioCulto: '2026-02-15',
+              dataOficializacao: '',
+              diasPresentes: 68,
+              theoryType: 'MTS',
+              mts: { 1: '2024-09-01', 2: '2024-10-15', 3: '2024-12-02', 4: '2025-02-10', 5: '2025-04-20', 6: '2025-07-08', 7: '2025-10-12' },
+              metodoNome: 'Rubank Elementary Method',
+              metodoLicoes: [
+                { id: 'l3', titulo: 'Lição 18 - Ligaduras', data: '2025-04-02', obs: 'Bom controle de ar' }
+              ],
+              hinos: { 1: 2, 3: 2, 4: 2, 7: 2, 8: 2, 12: 2, 15: 1, 20: 2 }
+            }),
+            normalizeStudent({
+              id: 'stu_seed_3',
+              nome: 'Beatriz Costa Pereira',
+              dataNascimento: '2010-11-03',
+              instrumento: 'Órgão Eletrônico',
+              pais: 'Portugal',
+              estadoProvincia: 'Lisboa',
+              cidade: 'Lisboa',
+              casaOracao: 'Lisboa - Oriente',
+              encarregadoRegional: 'Ir. Manuel Ferreira',
+              encarregadoLocal: 'Ir. Paulo Rocha',
+              instrutor: 'Ir. Helena Martins',
+              status: 'Ativo',
+              responsavelNome: 'João Pedro Pereira',
+              responsavelTelefone: '+351 912 345 678',
+              responsavelEndereco: 'Av. da República, 45 - Lisboa',
+              dataInicio: '2025-01-15',
+              dataBatismo: '2025-10-19',
+              inicioEnsaios: '2025-11-02',
+              inicioRJM: '2026-01-11',
+              inicioCulto: '',
+              dataOficializacao: '',
+              diasPresentes: 51,
+              theoryType: 'MSA',
+              msa: { 1: '2025-02-10', 2: '2025-03-22', 3: '2025-05-15', 4: '2025-07-09', 5: '2025-09-01', 6: '2025-11-18' },
+              metodoNome: 'Estudos para Órgão Vol. 2',
+              metodoLicoes: [
+                { id: 'l4', titulo: 'Estudo 14 - Pedaleira', data: '2025-10-08', obs: 'Independência excelente' }
+              ],
+              hinos: { 1: 2, 2: 2, 6: 2, 9: 2, 11: 1, 30: 2, 431: 2 }
+            }),
+            normalizeStudent({
+              id: 'stu_seed_4',
+              nome: 'Rafael Augusto Mendes',
+              dataNascimento: '1999-03-18',
+              instrumento: 'Violoncelo',
+              pais: 'Brasil',
+              estadoProvincia: 'São Paulo',
+              cidade: 'Campinas',
+              casaOracao: 'Campinas - Jardim Chapadão',
+              encarregadoRegional: 'Ir. Roberto Alves',
+              encarregadoLocal: 'Ir. Sérgio Lima',
+              instrutor: 'Ir. Eduardo Santos',
+              status: 'Oficializado',
+              dataInicio: '2023-03-04',
+              dataBatismo: '2022-06-19',
+              inicioEnsaios: '2024-01-14',
+              inicioRJM: '2024-04-07',
+              inicioCulto: '2024-09-22',
+              dataOficializacao: '2025-11-30',
+              diasPresentes: 124,
+              theoryType: 'MTS',
+              mts: { 1: '2023-04-01', 2: '2023-06-01', 3: '2023-08-01', 4: '2023-10-01', 5: '2023-12-01', 6: '2024-02-01', 7: '2024-04-01', 8: '2024-06-01', 9: '2024-08-01', 10: '2024-10-01', 11: '2025-01-15', 12: '2025-05-10' },
+              metodoNome: 'Dotzauer Vol. 1',
+              metodoLicoes: [
+                { id: 'l5', titulo: 'Estudo 35 - Posições', data: '2025-04-12', obs: 'Aprovado para exame' }
+              ],
+              hinos: { 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2, 100: 2, 200: 2, 300: 2, 480: 2 }
+            })
+          ],
+          attendance: [
+            {
+              id: 'att_seed_1',
+              studentId: 'stu_seed_1',
+              date: today,
+              entryTime: '19:15',
+              exitTime: '',
+              pickedUpBy: ''
+            }
+          ]
+        };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DATA_KEY) ||
+                      localStorage.getItem('ccb_escolinha_v3_data') ||
+                      localStorage.getItem('ccb_escolinha_v2');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students)) {
+              return {
+                students: parsed.students.map(normalizeStudent),
+                attendance: Array.isArray(parsed.attendance) ? parsed.attendance : []
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Erro ao ler localStorage, carregando dados iniciais:', err);
+        }
+        return createSeedData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(appData));
+        } catch (err) {
+          console.warn('Erro ao salvar dados:', err);
+        }
+      }
+
+      function loadCatalog() {
+        let cat = { states: {}, cities: {}, houses: {}, leadersByCasa: {}, instruments: [] };
+        try {
+          const raw = localStorage.getItem(STORAGE_CATALOG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              cat = {
+                states: parsed.states || {},
+                cities: parsed.cities || {},
+                houses: parsed.houses || {},
+                leadersByCasa: parsed.leadersByCasa || {},
+                instruments: Array.isArray(parsed.instruments) ? parsed.instruments : []
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Erro ao ler catálogo:', err);
+        }
+        return cat;
+      }
+
+      function saveCatalog() {
+        try {
+          localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog));
+        } catch (err) {
+          console.warn('Erro ao salvar catálogo:', err);
+        }
+      }
+
+      function addUnique(arr, val) {
+        if (!Array.isArray(arr)) return;
+        const clean = (val || '').trim();
+        if (!clean) return;
+        if (!arr.includes(clean)) arr.push(clean);
+      }
+
+      function ensureCasaLeadersBucket(casaKey) {
+        if (!catalog.leadersByCasa || typeof catalog.leadersByCasa !== 'object') {
+          catalog.leadersByCasa = {};
+        }
+        const cur = catalog.leadersByCasa[casaKey];
+        if (!cur || typeof cur !== 'object') {
+          catalog.leadersByCasa[casaKey] = { regionais: [], locais: [], instrutores: [] };
+        } else {
+          // Garante que cada lista seja um array válido e migra chaves antigas se existirem
+          if (!Array.isArray(cur.regionais)) {
+            cur.regionais = Array.isArray(cur.regional) ? cur.regional.slice() : (Array.isArray(cur.regionals) ? cur.regionals.slice() : []);
+          }
+          if (!Array.isArray(cur.locais)) {
+            cur.locais = Array.isArray(cur.local) ? cur.local.slice() : (Array.isArray(cur.locals) ? cur.locals.slice() : []);
+          }
+          if (!Array.isArray(cur.instrutores)) {
+            cur.instrutores = Array.isArray(cur.instrutor) ? cur.instrutor.slice() : (Array.isArray(cur.instructors) ? cur.instructors.slice() : []);
+          }
+        }
+        return catalog.leadersByCasa[casaKey];
+      }
+
+      function syncCatalogFromStudent(s) {
+        if (!s) return;
+        if (!Array.isArray(catalog.instruments)) catalog.instruments = [];
+        const defaultInsts = INSTRUMENT_GROUPS.reduce((acc, g) => acc.concat(g.items), []);
+        if (s.instrumento && !defaultInsts.includes(s.instrumento)) {
+          addUnique(catalog.instruments, s.instrumento);
+        }
+        if (!s.pais) return;
+        if (!catalog.states || typeof catalog.states !== 'object') catalog.states = {};
+        if (!catalog.cities || typeof catalog.cities !== 'object') catalog.cities = {};
+        if (!catalog.houses || typeof catalog.houses !== 'object') catalog.houses = {};
+
+        if (s.estadoProvincia) {
+          if (!Array.isArray(catalog.states[s.pais])) catalog.states[s.pais] = [];
+          addUnique(catalog.states[s.pais], s.estadoProvincia);
+        }
+        if (s.estadoProvincia && s.cidade) {
+          const ck = s.pais + '|' + s.estadoProvincia;
+          if (!Array.isArray(catalog.cities[ck])) catalog.cities[ck] = [];
+          addUnique(catalog.cities[ck], s.cidade);
+        }
+        if (s.cidade && s.casaOracao) {
+          const hk = s.pais + '|' + (s.estadoProvincia || '') + '|' + s.cidade;
+          if (!Array.isArray(catalog.houses[hk])) catalog.houses[hk] = [];
+          addUnique(catalog.houses[hk], s.casaOracao);
+        }
+        const casaKey = getCasaKey(s.pais, s.estadoProvincia, s.cidade, s.casaOracao);
+        if (casaKey) {
+          const bucket = ensureCasaLeadersBucket(casaKey);
+          addUnique(bucket.regionais, s.encarregadoRegional);
+          addUnique(bucket.locais, s.encarregadoLocal);
+          addUnique(bucket.instrutores, s.instrutor);
+        }
+      }
+
+      let appData = loadData();
+      let catalog = loadCatalog();
+      appData.students.forEach(syncCatalogFromStudent);
+      saveCatalog();
+
+      let currentCountryCode = 'BR';
+      try {
+        const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
+        if (savedLang && COUNTRIES.some(c => c.code === savedLang)) {
+          currentCountryCode = savedLang;
+        }
+      } catch (e) {}
+
+      const state = {
+        tab: 'inicio',
+        dashCountry: '',
+        dashState: '',
+        dashCity: '',
+        dashHouse: '',
+        dashSearch: '',
+        dashLeaderSearch: '',
+        studentsSearch: '',
+        studentsStatus: 'Todos',
+        studentsCountry: '',
+        studentsHouse: '',
+        selectedStudentId: appData.students[0] ? appData.students[0].id : '',
+        progressSubTab: 'teoria',
+        hymnFilter: 'todos',
+        hymnSearch: '',
+        deleteTargetId: ''
+      };
+
+      /* =========================================================
+         4. UTILITÁRIOS (I18N, DATAS, CÁLCULOS, ESCAPE HTML)
+      ========================================================== */
+      function getLangCode() {
+        const c = COUNTRIES.find(x => x.code === currentCountryCode);
+        return c ? c.lang : 'pt';
+      }
+
+      function t(key, vars) {
+        const dict = I18N[getLangCode()] || I18N.pt;
+        let str = dict[key] || I18N.pt[key] || key;
+        if (vars) {
+          Object.keys(vars).forEach(k => {
+            str = str.replace('{' + k + '}', vars[k]);
+          });
+        }
+        return str;
+      }
+
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getCountryFlag(name) {
+        const c = COUNTRIES.find(x => x.name === name);
+        return c ? c.flag : '🌍';
+      }
+
+      function translateStatus(status) {
+        if (status === 'Ativo') return t('statusActive');
+        if (status === 'Afastado') return t('statusAway');
+        if (status === 'Oficializado') return t('statusOfficial');
+        return status;
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
+        const parts = iso.split('-');
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function calculateAge(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        const [y, m, d] = iso.split('-').map(Number);
+        const today = new Date();
+        let age = today.getFullYear() - y;
+        const md = (today.getMonth() + 1) - m;
+        if (md < 0 || (md === 0 && today.getDate() < d)) age--;
+        return age >= 0 ? age : null;
+      }
+
+      function calcJourneyText(startISO, endISO) {
+        if (!startISO) return '—';
+        const start = new Date(startISO + 'T00:00:00');
+        const end = endISO ? new Date(endISO + 'T00:00:00') : new Date();
+        if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return '—';
+        const diffDays = Math.floor((end - start) / 86400000);
+        const years = Math.floor(diffDays / 365);
+        const months = Math.floor((diffDays % 365) / 30);
+        const days = diffDays % 30;
+        const parts = [];
+        if (years > 0) parts.push(years + 'a');
+        if (months > 0) parts.push(months + 'm');
+        if (parts.length === 0 || days > 0) parts.push(days + 'd');
+        return parts.join(' ');
+      }
+
+      function getStudentById(id) {
+        return appData.students.find(s => s.id === id) || null;
+      }
+
+      function getTheoryStats(s) {
+        const type = s.theoryType === 'MTS' ? 'MTS' : 'MSA';
+        const total = type === 'MSA' ? 16 : 12;
+        const map = type === 'MSA' ? (s.msa || {}) : (s.mts || {});
+        const done = Object.keys(map).filter(k => Boolean(map[k])).length;
+        const pct = Math.round((done / total) * 100);
+        return { type, total, done, pct };
+      }
+
+      function getHymnStats(s) {
+        let approved = 0;
+        let studying = 0;
+        const map = s.hinos || {};
+        for (let i = 1; i <= 480; i++) {
+          if (map[i] === 2) approved++;
+          else if (map[i] === 1) studying++;
+        }
+        return {
+          approved,
+          studying,
+          notStudied: 480 - approved - studying,
+          pct: Math.round((approved / 480) * 100)
+        };
+      }
+
+      function groupCount(list, field) {
+        const counts = {};
+        list.forEach(item => {
+          const val = (item[field] || '').trim();
+          if (!val) return;
+          counts[val] = (counts[val] || 0) + 1;
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      /* =========================================================
+         5. RENDERIZAÇÃO: HEADER E NAVEGAÇÕES
+      ========================================================== */
+      function renderChrome() {
+        document.getElementById('hdr-title').textContent = t('appTitle');
+        document.getElementById('hdr-sub').textContent = t('appSub');
+        document.getElementById('hdr-new-btn').textContent = '+ ' + t('newStudent');
+
+        const langSel = document.getElementById('lang-selector');
+        if (!langSel.options.length) {
+          langSel.innerHTML = COUNTRIES.map(c =>
+            '<option value="' + c.code + '">' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
+          ).join('');
+        }
+        langSel.value = currentCountryCode;
+
+        const tabs = [
+          { id: 'inicio', label: t('navHome'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>' },
+          { id: 'portaria', label: t('navGate'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>' },
+          { id: 'alunos', label: t('navStudents'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>' },
+          { id: 'progresso', label: t('navProgress'), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>' }
+        ];
+
+        document.getElementById('desktop-nav').innerHTML = tabs.map(tb =>
+          '<button type="button" class="' + (state.tab === tb.id ? 'active' : '') + '" data-action="go-tab" data-tab-target="' + tb.id + '">' + escapeHTML(tb.label) + '</button>'
+        ).join('');
+
+        document.getElementById('mobile-nav').innerHTML = tabs.map(tb =>
+          '<button type="button" class="' + (state.tab === tb.id ? 'active' : '') + '" data-action="go-tab" data-tab-target="' + tb.id + '">' +
+            tb.icon + '<span>' + escapeHTML(tb.label) + '</span>' +
+          '</button>'
+        ).join('');
+      }
+
+      /* =========================================================
+         6. RENDERIZAÇÃO: ABA INÍCIO (PAINEL ESTILO APPLE)
+      ========================================================== */
+      function getScopedActiveStudents() {
+        let list = appData.students.filter(s => s.status === 'Ativo');
+        if (state.dashCountry) list = list.filter(s => s.pais === state.dashCountry);
+        if (state.dashState) list = list.filter(s => s.estadoProvincia === state.dashState);
+        if (state.dashCity) list = list.filter(s => s.cidade === state.dashCity);
+        if (state.dashHouse) list = list.filter(s => s.casaOracao === state.dashHouse);
+        return list;
+      }
+
+      function renderMiniRowsHTML(entries) {
+        if (!entries.length) {
+          return '<div class="mini-row" style="color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
+        }
+        return entries.map(([name, count]) =>
+          '<div class="mini-row"><span>' + escapeHTML(name) + '</span><span class="badge badge-blue">' + count + '</span></div>'
+        ).join('');
+      }
+
+      function renderDashLeadershipHTML(scopedActive) {
+        const lq = state.dashLeaderSearch.trim().toLowerCase();
+        const filterEntries = entries => !lq ? entries : entries.filter(([name]) => name.toLowerCase().includes(lq));
+
+        const byRegional = filterEntries(groupCount(scopedActive, 'encarregadoRegional'));
+        const byLocal = filterEntries(groupCount(scopedActive, 'encarregadoLocal'));
+        const byInstructor = filterEntries(groupCount(scopedActive, 'instrutor'));
+
+        return (
+          '<div class="summary-grid-3">' +
+            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('regionalOverseer')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byRegional) + '</div></div>' +
+            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('localOverseer')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byLocal) + '</div></div>' +
+            '<div class="mini-box"><div class="mini-box-title">' + escapeHTML(t('instructor')) + '</div><div class="mini-list">' + renderMiniRowsHTML(byInstructor) + '</div></div>' +
+          '</div>'
+        );
+      }
+
+      function renderDashStudentsHTML() {
+        const q = state.dashSearch.trim().toLowerCase();
+        const quickList = appData.students.filter(s => {
+          if (state.dashCountry && s.pais !== state.dashCountry) return false;
+          if (state.dashState && s.estadoProvincia !== state.dashState) return false;
+          if (state.dashCity && s.cidade !== state.dashCity) return false;
+          if (state.dashHouse && s.casaOracao !== state.dashHouse) return false;
+          if (!q) return true;
+          return (
+            s.nome.toLowerCase().includes(q) ||
+            s.instrumento.toLowerCase().includes(q) ||
+            s.casaOracao.toLowerCase().includes(q)
+          );
+        });
+
+        if (quickList.length === 0) {
+          return '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
+        }
+
+        return quickList.map(s => {
+          const th = getTheoryStats(s);
+          const hy = getHymnStats(s);
+          return (
+            '<div class="list-row">' +
+              '<div style="display:flex;align-items:center;gap:12px;min-width:200px;">' +
+                '<div class="avatar">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
+                '<div>' +
+                  '<div style="font-weight:600;color:var(--text);font-size:14px;">' + escapeHTML(s.nome) + '</div>' +
+                  '<div style="font-size:12px;color:var(--muted);">' +
+                    getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
+                    (s.casaOracao ? ' · ' + escapeHTML(s.casaOracao) : '') +
+                    ' · ' + th.type + ' ' + th.pct + '% · ' + hy.approved + '/480 ' + escapeHTML(t('hymns')) +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="open-profile" data-id="' + s.id + '">' + escapeHTML(t('profile')) + '</button>' +
+                '<button type="button" class="btn btn-soft btn-sm" data-action="open-progress" data-id="' + s.id + '">' + escapeHTML(t('progress')) + '</button>' +
+                '<button type="button" class="btn btn-navy btn-sm" data-action="gen-pdf" data-id="' + s.id + '">' + escapeHTML(t('pdf')) + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderInicio() {
+        const today = getTodayISO();
+        const activeStudents = appData.students.filter(s => s.status === 'Ativo');
+        const officialized = appData.students.filter(s => s.status === 'Oficializado');
+        const todayAtt = appData.attendance.filter(a => a.date === today);
+        const presentTodaySet = new Set(todayAtt.map(a => a.studentId));
+        const waitingExitCount = todayAtt.filter(a => !a.exitTime).length;
+
+        const activeCountByCountry = {};
+        COUNTRIES.forEach(c => { activeCountByCountry[c.name] = 0; });
+        activeStudents.forEach(s => {
+          activeCountByCountry[s.pais] = (activeCountByCountry[s.pais] || 0) + 1;
+        });
+
+        let scopedActive = activeStudents.slice();
+        if (state.dashCountry) scopedActive = scopedActive.filter(s => s.pais === state.dashCountry);
+        const availStates = Array.from(new Set(scopedActive.map(s => s.estadoProvincia).filter(Boolean))).sort();
+        if (state.dashState && !availStates.includes(state.dashState)) state.dashState = '';
+        if (state.dashState) scopedActive = scopedActive.filter(s => s.estadoProvincia === state.dashState);
+
+        const availCities = Array.from(new Set(scopedActive.map(s => s.cidade).filter(Boolean))).sort();
+        if (state.dashCity && !availCities.includes(state.dashCity)) state.dashCity = '';
+        if (state.dashCity) scopedActive = scopedActive.filter(s => s.cidade === state.dashCity);
+
+        const availHouses = Array.from(new Set(scopedActive.map(s => s.casaOracao).filter(Boolean))).sort();
+        if (state.dashHouse && !availHouses.includes(state.dashHouse)) state.dashHouse = '';
+        if (state.dashHouse) scopedActive = scopedActive.filter(s => s.casaOracao === state.dashHouse);
+
+        const hasCascadeFilter = Boolean(state.dashCountry || state.dashState || state.dashCity || state.dashHouse);
+        const searchIconSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
+        return (
+          '<div class="stack">' +
+            '<div class="section-top">' +
+              '<div>' +
+                '<h1 class="page-title">' + escapeHTML(t('globalPanel')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('globalSub')) + ' ' + formatDateBR(today) + '</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn-navy" data-action="go-tab" data-tab-target="portaria">' + escapeHTML(t('openGateToday')) + '</button>' +
+            '</div>' +
+
+            /* KPIs Minimalistas */
+            '<div class="stats-grid">' +
+              '<div class="stat-card">' +
+                '<div class="stat-label">' + escapeHTML(t('kpiActiveGlobal')) + '</div>' +
+                '<div class="stat-value">' + activeStudents.length + '</div>' +
+                '<div class="stat-hint">' + escapeHTML(t('kpiOfRegistered', { n: appData.students.length })) + '</div>' +
+              '</div>' +
+              '<div class="stat-card">' +
+                '<div class="stat-label">' + escapeHTML(t('kpiPresentToday')) + '</div>' +
+                '<div class="stat-value" style="color:var(--blue);">' + presentTodaySet.size + '</div>' +
+                '<div class="stat-hint">' + escapeHTML(t('kpiGateReg')) + '</div>' +
+              '</div>' +
+              '<div class="stat-card">' +
+                '<div class="stat-label">' + escapeHTML(t('kpiWaitingExit')) + '</div>' +
+                '<div class="stat-value" style="color:var(--amber);">' + waitingExitCount + '</div>' +
+                '<div class="stat-hint">' + escapeHTML(t('kpiStillInSchool')) + '</div>' +
+              '</div>' +
+              '<div class="stat-card">' +
+                '<div class="stat-label">' + escapeHTML(t('kpiOfficialized')) + '</div>' +
+                '<div class="stat-value" style="color:var(--green);">' + officialized.length + '</div>' +
+                '<div class="stat-hint">' + escapeHTML(t('kpiCompletedJourney')) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Faixa horizontal limpa de Países + Filtros em Cascata */
+            '<div class="stack" style="gap:10px;">' +
+              '<div class="country-strip">' +
+                '<button type="button" class="country-pill' + (!state.dashCountry ? ' active' : '') + '" data-action="dash-country" data-country="">' +
+                  '<span>🌍 ' + escapeHTML(t('allCountries')) + '</span>' +
+                  '<span class="country-pill-count">' + activeStudents.length + '</span>' +
+                '</button>' +
+                COUNTRIES.map(c => {
+                  const isAct = state.dashCountry === c.name;
+                  return (
+                    '<button type="button" class="country-pill' + (isAct ? ' active' : '') + '" data-action="dash-country" data-country="' + escapeHTML(c.name) + '">' +
+                      '<span>' + c.flag + ' ' + escapeHTML(c.name) + '</span>' +
+                      '<span class="country-pill-count">' + (activeCountByCountry[c.name] || 0) + '</span>' +
+                    '</button>'
+                  );
+                }).join('') +
+              '</div>' +
+
+              '<div class="card card-body" style="padding:14px 18px;">' +
+                '<div class="cascade-grid">' +
+                  '<div>' +
+                    '<label class="label">' + escapeHTML(t('country')) + '</label>' +
+                    '<select id="dash-f-country" class="select">' +
+                      '<option value="">' + escapeHTML(t('all')) + '</option>' +
+                      COUNTRIES.map(c =>
+                        '<option value="' + escapeHTML(c.name) + '"' + (state.dashCountry === c.name ? ' selected' : '') + '>' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
+                      ).join('') +
+                    '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="label">' + escapeHTML(t('stateProv')) + '</label>' +
+                    '<select id="dash-f-state" class="select">' +
+                      '<option value="">' + escapeHTML(t('all')) + '</option>' +
+                      availStates.map(s =>
+                        '<option value="' + escapeHTML(s) + '"' + (state.dashState === s ? ' selected' : '') + '>' + escapeHTML(s) + '</option>'
+                      ).join('') +
+                    '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="label">' + escapeHTML(t('city')) + '</label>' +
+                    '<select id="dash-f-city" class="select">' +
+                      '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                      availCities.map(c =>
+                        '<option value="' + escapeHTML(c) + '"' + (state.dashCity === c ? ' selected' : '') + '>' + escapeHTML(c) + '</option>'
+                      ).join('') +
+                    '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="label">' + escapeHTML(t('prayerHouse')) + '</label>' +
+                    '<select id="dash-f-house" class="select">' +
+                      '<option value="">' + escapeHTML(t('allF')) + '</option>' +
+                      availHouses.map(h =>
+                        '<option value="' + escapeHTML(h) + '"' + (state.dashHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
+                      ).join('') +
+                    '</select>' +
+                  '</div>' +
+                '</div>' +
+                (hasCascadeFilter
+                  ? '<div style="margin-top:10px;display:flex;justify-content:flex-end;">' +
+                      '<button type="button" class="btn btn-soft btn-sm" data-action="dash-clear">' + escapeHTML(t('clearFilters')) + '</button>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+
+            /* Liderança com Barra de Pesquisa dedicada */
+            '<div class="card">' +
+              '<div class="card-header">' +
+                '<div style="display:flex;align-items:center;gap:8px;">' +
+                  '<strong style="font-size:16px;color:var(--text);">' + escapeHTML(t('leadershipTitle')) + '</strong>' +
+                  '<span class="badge badge-blue">' + scopedActive.length + '</span>' +
+                '</div>' +
+                '<div class="apple-search" style="max-width:300px;">' +
+                  searchIconSVG +
+                  '<input type="search" id="dash-leader-search" value="' + escapeHTML(state.dashLeaderSearch) + '" placeholder="' + escapeHTML(t('leaderSearchPlaceholder')) + '" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-body" id="dash-leadership-list">' +
+                renderDashLeadershipHTML(scopedActive) +
+              '</div>' +
+            '</div>' +
+
+            /* Acesso Rápido aos Alunos com Barra de Pesquisa dedicada */
+            '<div class="card">' +
+              '<div class="card-header">' +
+                '<strong style="font-size:16px;color:var(--text);">' + escapeHTML(t('quickAccess')) + '</strong>' +
+                '<div class="apple-search" style="max-width:320px;">' +
+                  searchIconSVG +
+                  '<input type="search" id="dash-search" value="' + escapeHTML(state.dashSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
+                '</div>' +
+              '</div>' +
+              '<div id="dash-students-list">' +
+                renderDashStudentsHTML() +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* =========================================================
+         7. RENDERIZAÇÃO: ABA PORTARIA
+      ========================================================== */
+      function renderPortaria() {
+        const today = getTodayISO();
+        const activeList = appData.students.filter(s => s.status === 'Ativo');
+        const todayRecords = appData.attendance.filter(a => a.date === today);
+
+        return (
+          '<div class="stack">' +
+            '<div class="section-top">' +
+              '<div>' +
+                '<h1 class="page-title">' + escapeHTML(t('gateTitle')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('gateSub')) + ' (' + formatDateBR(today) + ')</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              (activeList.length === 0
+                ? '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>'
+                : activeList.map(s => {
+                    const rec = todayRecords.find(a => a.studentId === s.id);
+                    const age = calculateAge(s.dataNascimento);
+                    const isMinor = age !== null && age < 18;
+
+                    let statusBadge = '';
+                    let actionBtn = '';
+
+                    if (!rec) {
+                      actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="check-in" data-id="' + s.id + '">' + escapeHTML(t('checkIn')) + '</button>';
+                    } else if (!rec.exitTime) {
+                      statusBadge = '<span class="badge badge-amber">' + escapeHTML(t('inClass')) + ' · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + '</span>';
+                      actionBtn = '<button type="button" class="btn btn-amber btn-sm" data-action="open-checkout" data-att-id="' + rec.id + '">' + escapeHTML(t('checkOut')) + '</button>';
+                    } else {
+                      statusBadge = '<span class="badge badge-green">' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime) + ' · ' + escapeHTML(t('leftAt')) + ' ' + escapeHTML(rec.exitTime) + '</span>';
+                      actionBtn = '<span style="font-size:12px;color:var(--text-soft);">' + escapeHTML(t('pickedBy')) + ': <strong>' + escapeHTML(rec.pickedUpBy) + '</strong></span>';
+                    }
+
+                    return (
+                      '<div class="list-row">' +
+                        '<div style="display:flex;align-items:center;gap:12px;min-width:210px;">' +
+                          '<div class="avatar">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
+                          '<div>' +
+                            '<div style="font-weight:600;color:var(--text);font-size:14px;">' +
+                              escapeHTML(s.nome) +
+                              (isMinor ? ' <span class="badge badge-amber" style="margin-left:4px;">' + escapeHTML(t('minor')) + '</span>' : '') +
+                            '</div>' +
+                            '<div style="font-size:12px;color:var(--muted);">' +
+                              getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
+                              (s.casaOracao ? ' · ' + escapeHTML(s.casaOracao) : '') +
+                              ' · ' + s.diasPresentes + ' ' + escapeHTML(t('presences')) +
+                            '</div>' +
+                            (statusBadge ? '<div style="margin-top:5px;">' + statusBadge + '</div>' : '') +
+                          '</div>' +
+                        '</div>' +
+                        '<div>' + actionBtn + '</div>' +
+                      '</div>'
+                    );
+                  }).join('')) +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* =========================================================
+         8. RENDERIZAÇÃO: ABA ALUNOS
+      ========================================================== */
+      function renderStudentsListHTML() {
+        const q = state.studentsSearch.trim().toLowerCase();
+        const filtered = appData.students.filter(s => {
+          if (state.studentsStatus !== 'Todos' && s.status !== state.studentsStatus) return false;
+          if (state.studentsCountry && s.pais !== state.studentsCountry) return false;
+          if (state.studentsHouse && s.casaOracao !== state.studentsHouse) return false;
+          if (!q) return true;
+          return (
+            s.nome.toLowerCase().includes(q) ||
+            s.instrumento.toLowerCase().includes(q) ||
+            s.casaOracao.toLowerCase().includes(q) ||
+            s.instrutor.toLowerCase().includes(q)
+          );
+        });
+
+        if (filtered.length === 0) {
+          return '<div class="card card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
+        }
+
+        return (
+          '<div class="students-grid">' +
+            filtered.map(s => {
+              const age = calculateAge(s.dataNascimento);
+              const isMinor = age !== null && age < 18;
+              const th = getTheoryStats(s);
+              const hy = getHymnStats(s);
+              const statusClass = s.status === 'Ativo' ? 'badge-blue' : (s.status === 'Oficializado' ? 'badge-green' : 'badge-gray');
+
+              return (
+                '<div class="card card-body" style="display:flex;flex-direction:column;gap:12px;">' +
+                  '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
+                    '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+                      '<div class="avatar">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
+                      '<div style="min-width:0;">' +
+                        '<div style="font-weight:600;color:var(--text);font-size:15px;">' + escapeHTML(s.nome) + '</div>' +
+                        '<div style="font-size:12px;color:var(--muted);">' +
+                          getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
+                          (age !== null ? ' · ' + age + ' ' + escapeHTML(t('yearsOld')) : '') +
+                        '</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' +
+                      '<span class="badge ' + statusClass + '">' + escapeHTML(translateStatus(s.status)) + '</span>' +
+                      (isMinor ? '<span class="badge badge-amber">' + escapeHTML(t('minor')) + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div style="font-size:12px;color:var(--text-soft);display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f5f5f7;padding:12px;border-radius:12px;">' +
+                    '<div><strong>' + escapeHTML(t('prayerHouse')) + ':</strong> ' + escapeHTML(s.casaOracao || '—') + '</div>' +
+                    '<div><strong>' + escapeHTML(t('instructor')) + ':</strong> ' + escapeHTML(s.instrutor || '—') + '</div>' +
+                    '<div><strong>' + escapeHTML(t('presences')) + ':</strong> ' + s.diasPresentes + '</div>' +
+                    '<div><strong>' + th.type + ' / ' + escapeHTML(t('hymns')) + ':</strong> ' + th.pct + '% · ' + hy.approved + '/480</div>' +
+                  '</div>' +
+
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-action="open-profile" data-id="' + s.id + '">' + escapeHTML(t('viewProfile')) + '</button>' +
+                    '<button type="button" class="btn btn-soft btn-sm" data-action="open-progress" data-id="' + s.id + '">' + escapeHTML(t('progress')) + '</button>' +
+                    '<button type="button" class="btn btn-navy btn-sm" data-action="gen-pdf" data-id="' + s.id + '">' + escapeHTML(t('pdf')) + '</button>' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-action="edit-student" data-id="' + s.id + '">' + escapeHTML(t('edit')) + '</button>' +
+                    '<button type="button" class="btn btn-danger-text btn-sm" data-action="ask-delete" data-id="' + s.id + '">' + escapeHTML(t('del')) + '</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>'
+        );
+      }
+
+      function renderAlunos() {
+        const houses = Array.from(new Set(appData.students.map(s => s.casaOracao).filter(Boolean))).sort();
+        const searchIconSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
+        return (
+          '<div class="stack">' +
+            '<div class="section-top">' +
+              '<div>' +
+                '<h1 class="page-title">' + escapeHTML(t('studentsTitle')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('studentsSub')) + '</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary" data-action="new-student">+ ' + escapeHTML(t('newStudent')) + '</button>' +
+            '</div>' +
+
+            '<div class="card card-body">' +
+              '<div class="filter-bar">' +
+                '<div class="apple-search" style="flex:1;min-width:220px;">' +
+                  searchIconSVG +
+                  '<input type="search" id="stu-search" value="' + escapeHTML(state.studentsSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
+                '</div>' +
+                '<div style="min-width:160px;">' +
+                  '<select id="stu-f-country" class="select">' +
+                    '<option value="">' + escapeHTML(t('allCountries')) + '</option>' +
+                    COUNTRIES.map(c =>
+                      '<option value="' + escapeHTML(c.name) + '"' + (state.studentsCountry === c.name ? ' selected' : '') + '>' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div style="min-width:170px;">' +
+                  '<select id="stu-f-house" class="select">' +
+                    '<option value="">' + escapeHTML(t('prayerHouse')) + ': ' + escapeHTML(t('allF')) + '</option>' +
+                    houses.map(h =>
+                      '<option value="' + escapeHTML(h) + '"' + (state.studentsHouse === h ? ' selected' : '') + '>' + escapeHTML(h) + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="filter-pills">' +
+                ['Todos', 'Ativo', 'Afastado', 'Oficializado'].map(st => {
+                  const lbl = st === 'Todos' ? t('all') : translateStatus(st);
+                  return '<button type="button" class="pill' + (state.studentsStatus === st ? ' active' : '') + '" data-action="stu-status" data-status="' + st + '">' + escapeHTML(lbl) + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div id="stu-list-container">' +
+              renderStudentsListHTML() +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* =========================================================
+         9. RENDERIZAÇÃO: ABA PROGRESSO MUSICAL
+      ========================================================== */
+      function renderHymnGridHTML(student) {
+        if (!student) return '';
+        const qNum = state.hymnSearch.trim();
+        const buttons = [];
+        for (let n = 1; n <= 480; n++) {
+          const stVal = (student.hinos && student.hinos[n]) || 0;
+          if (state.hymnFilter === 'aprovados' && stVal !== 2) continue;
+          if (state.hymnFilter === 'estudo' && stVal !== 1) continue;
+          if (state.hymnFilter === 'nao' && stVal !== 0) continue;
+          if (qNum && !String(n).includes(qNum)) continue;
+          buttons.push(
+            '<button type="button" class="hymn-btn st-' + stVal + '" data-action="cycle-hymn" data-hymn="' + n + '">' + n + '</button>'
+          );
+        }
+        return buttons.length
+          ? buttons.join('')
+          : '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:16px;">' + escapeHTML(t('noRecords')) + '</div>';
+      }
+
+      function renderProgresso() {
+        let student = getStudentById(state.selectedStudentId);
+        if (!student && appData.students.length) {
+          student = appData.students[0];
+          state.selectedStudentId = student.id;
+        }
+
+        if (!student) {
+          return '<div class="card card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
+        }
+
+        const th = getTheoryStats(student);
+        const hy = getHymnStats(student);
+        let subContent = '';
+
+        if (state.progressSubTab === 'teoria') {
+          const isMSA = th.type === 'MSA';
+          const map = isMSA ? student.msa : student.mts;
+          const items = [];
+          for (let i = 1; i <= th.total; i++) {
+            const doneDate = map[i] || '';
+            const label = (isMSA ? t('phase') : t('module')) + ' ' + i;
+            items.push(
+              '<button type="button" class="theory-item' + (doneDate ? ' done' : '') + '" data-action="toggle-theory" data-num="' + i + '">' +
+                '<div style="display:flex;align-items:center;gap:10px;">' +
+                  '<div class="check-circle">' + (doneDate ? '✓' : '') + '</div>' +
+                  '<div>' +
+                    '<div style="font-weight:600;font-size:14px;color:var(--text);">' + escapeHTML(label) + '</div>' +
+                    '<div style="font-size:11px;color:var(--muted);">' + (doneDate ? formatDateBR(doneDate) : '—') + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</button>'
+            );
+          }
+
+          subContent =
+            '<div class="card card-body stack">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+                '<div class="subtabs">' +
+                  '<button type="button" class="subtab' + (isMSA ? ' active' : '') + '" data-action="set-theory-type" data-tt="MSA">MSA (16)</button>' +
+                  '<button type="button" class="subtab' + (!isMSA ? ' active' : '') + '" data-action="set-theory-type" data-tt="MTS">MTS (12)</button>' +
+                '</div>' +
+                '<div style="font-size:13px;font-weight:600;color:var(--blue);">' + th.done + ' / ' + th.total + ' (' + th.pct + '% ' + escapeHTML(t('completed')) + ')</div>' +
+              '</div>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + th.pct + '%;"></div></div>' +
+              '<div class="theory-grid">' + items.join('') + '</div>' +
+            '</div>';
+        } else if (state.progressSubTab === 'metodo') {
+          const doneLessonsCount = student.metodoLicoes.filter(l => Boolean(l.done)).length;
+          subContent =
+            '<div class="stack" style="gap:16px;">' +
+              /* Card 1: Nome do Método + Botão Salvar */
+              '<div class="card card-body">' +
+                '<label class="label" for="prog-method-name">' + escapeHTML(t('tabMethod')) + ' (' + escapeHTML(student.instrumento) + ')</label>' +
+                '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+                  '<input type="text" id="prog-method-name" class="input" style="flex:1;min-width:200px;" value="' + escapeHTML(student.metodoNome) + '" placeholder="' + escapeHTML(t('methodPlaceholder')) + '" />' +
+                  '<button type="button" class="btn btn-primary" data-action="save-method-name">' + escapeHTML(t('saveBtn')) + '</button>' +
+                '</div>' +
+              '</div>' +
+
+              /* Card 2: Adicionar Lição / Página com Data e Observação */
+              '<div class="card card-body">' +
+                '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;">' + escapeHTML(t('addLessonTitle')) + '</div>' +
+                '<form id="form-add-lesson" class="form-grid">' +
+                  '<div>' +
+                    '<label class="label" for="new-lesson-title">' + escapeHTML(t('lessonName')) + ' *</label>' +
+                    '<input type="text" id="new-lesson-title" class="input" required placeholder="Ex: Lição 15 / Pág. 22" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="label" for="new-lesson-date">' + escapeHTML(t('dateLabel')) + '</label>' +
+                    '<input type="date" id="new-lesson-date" class="input" value="' + getTodayISO() + '" />' +
+                  '</div>' +
+                  '<div class="span-2">' +
+                    '<label class="label" for="new-lesson-obs">' + escapeHTML(t('lessonObs')) + '</label>' +
+                    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+                      '<input type="text" id="new-lesson-obs" class="input" style="flex:1;min-width:200px;" placeholder="Ex: Boa postura de arco / Atenção à afinação" />' +
+                      '<button type="submit" class="btn btn-primary">+ ' + escapeHTML(t('addBtn')) + '</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</form>' +
+              '</div>' +
+
+              /* Card 3: Lições Registradas com Checkbox para marcar concluída */
+              '<div class="card">' +
+                '<div class="card-header">' +
+                  '<strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);">' +
+                    escapeHTML(t('registeredLessons')) + ' (' + student.metodoLicoes.length + ')' +
+                  '</strong>' +
+                  (student.metodoLicoes.length > 0
+                    ? '<span class="badge badge-green">' + doneLessonsCount + '/' + student.metodoLicoes.length + ' ' + escapeHTML(t('completed')) + '</span>'
+                    : '') +
+                '</div>' +
+                '<div>' +
+                  (student.metodoLicoes.length === 0
+                    ? '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>'
+                    : student.metodoLicoes.slice().reverse().map(l =>
+                        '<div class="lesson-row' + (l.done ? ' done' : '') + '">' +
+                          '<label class="lesson-check-wrap">' +
+                            '<input type="checkbox" class="lesson-checkbox" data-action="toggle-lesson" data-lid="' + l.id + '"' + (l.done ? ' checked' : '') + ' />' +
+                            '<div style="min-width:0;">' +
+                              '<div class="lesson-title" style="font-weight:600;font-size:14px;color:var(--text);">' + escapeHTML(l.titulo) + '</div>' +
+                              '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' +
+                                formatDateBR(l.data) + (l.obs ? ' • ' + escapeHTML(l.obs) : '') +
+                              '</div>' +
+                            '</div>' +
+                          '</label>' +
+                          '<button type="button" class="btn btn-danger-text btn-sm" data-action="del-lesson" data-lid="' + l.id + '">' + escapeHTML(t('removeBtn')) + '</button>' +
+                        '</div>'
+                      ).join('')) +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          subContent =
+            '<div class="card card-body stack">' +
+              '<div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px;">' +
+                  '<div style="display:flex;gap:14px;flex-wrap:wrap;">' +
+                    '<span style="color:#059669;">● ' + escapeHTML(t('approved')) + ': ' + hy.approved + '/480</span>' +
+                    '<span style="color:#b45309;">● ' + escapeHTML(t('studying')) + ': ' + hy.studying + '</span>' +
+                    '<span style="color:var(--muted);">● ' + escapeHTML(t('notStudied')) + ': ' + hy.notStudied + '</span>' +
+                  '</div>' +
+                  '<span style="color:#059669;">' + hy.pct + '%</span>' +
+                '</div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + hy.pct + '%;background:#059669;"></div></div>' +
+                '<div style="font-size:12px;color:var(--muted);margin-top:6px;">' + escapeHTML(t('hymnHint')) + '</div>' +
+              '</div>' +
+
+              '<div class="filter-bar" style="margin-bottom:0;">' +
+                '<div style="width:140px;">' +
+                  '<input type="number" min="1" max="480" id="hymn-search" class="input" value="' + escapeHTML(state.hymnSearch) + '" placeholder="' + escapeHTML(t('hymnNumber')) + '" />' +
+                '</div>' +
+                '<div class="filter-pills">' +
+                  '<button type="button" class="pill' + (state.hymnFilter === 'todos' ? ' active' : '') + '" data-action="hymn-filter" data-hf="todos">' + escapeHTML(t('all')) + ' (480)</button>' +
+                  '<button type="button" class="pill' + (state.hymnFilter === 'aprovados' ? ' active' : '') + '" data-action="hymn-filter" data-hf="aprovados">' + escapeHTML(t('approved')) + ' (' + hy.approved + ')</button>' +
+                  '<button type="button" class="pill' + (state.hymnFilter === 'estudo' ? ' active' : '') + '" data-action="hymn-filter" data-hf="estudo">' + escapeHTML(t('studying')) + ' (' + hy.studying + ')</button>' +
+                  '<button type="button" class="pill' + (state.hymnFilter === 'nao' ? ' active' : '') + '" data-action="hymn-filter" data-hf="nao">' + escapeHTML(t('notStudied')) + ' (' + hy.notStudied + ')</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="hymn-grid" id="hymn-grid-container">' +
+                renderHymnGridHTML(student) +
+              '</div>' +
+            '</div>';
+        }
+
+        return (
+          '<div class="stack">' +
+            '<div class="section-top">' +
+              '<div>' +
+                '<h1 class="page-title">' + escapeHTML(t('progressTitle')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('progressSub')) + '</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn-navy" data-action="gen-pdf" data-id="' + student.id + '">' + escapeHTML(t('downloadPdf')) + '</button>' +
+            '</div>' +
+
+            '<div class="card card-body" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
+              '<div style="flex:1;min-width:220px;">' +
+                '<label class="label" for="prog-student-select">' + escapeHTML(t('selectStudent')) + '</label>' +
+                '<select id="prog-student-select" class="select">' +
+                  appData.students.map(s =>
+                    '<option value="' + s.id + '"' + (s.id === student.id ? ' selected' : '') + '>' +
+                      getCountryFlag(s.pais) + ' ' + escapeHTML(s.nome) + ' — ' + escapeHTML(s.instrumento) +
+                    '</option>'
+                  ).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="subtabs">' +
+                '<button type="button" class="subtab' + (state.progressSubTab === 'teoria' ? ' active' : '') + '" data-action="prog-subtab" data-sub="teoria">' + escapeHTML(t('tabTheory')) + '</button>' +
+                '<button type="button" class="subtab' + (state.progressSubTab === 'metodo' ? ' active' : '') + '" data-action="prog-subtab" data-sub="metodo">' + escapeHTML(t('tabMethod')) + '</button>' +
+                '<button type="button" class="subtab' + (state.progressSubTab === 'hinos' ? ' active' : '') + '" data-action="prog-subtab" data-sub="hinos">' + escapeHTML(t('tabHymns')) + '</button>' +
+              '</div>' +
+            '</div>' +
+
+            subContent +
+          '</div>'
+        );
+      }
+
+      function renderApp() {
+        renderChrome();
+        const root = document.getElementById('app-root');
+        if (state.tab === 'inicio') root.innerHTML = renderInicio();
+        else if (state.tab === 'portaria') root.innerHTML = renderPortaria();
+        else if (state.tab === 'alunos') root.innerHTML = renderAlunos();
+        else if (state.tab === 'progresso') root.innerHTML = renderProgresso();
+      }
+
+      /* =========================================================
+         10. MODAL DE CADASTRO EM CASCATA + LIDERANÇA POR CASA
+      ========================================================== */
+      function populateSelectWithAddNew(selectEl, inputEl, list, selectedVal, disabledMsg) {
+        if (disabledMsg) {
+          selectEl.innerHTML = '<option value="">' + escapeHTML(disabledMsg) + '</option>';
+          selectEl.disabled = true;
+          inputEl.classList.add('hidden');
+          inputEl.value = '';
+          return;
+        }
+        selectEl.disabled = false;
+        const unique = Array.from(new Set(list.filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        let html = '<option value="">' + escapeHTML(t('selectOption')) + '</option>';
+        unique.forEach(item => {
+          html += '<option value="' + escapeHTML(item) + '">' + escapeHTML(item) + '</option>';
+        });
+        html += '<option value="' + ADD_NEW_VAL + '">' + escapeHTML(t('addNewOpt')) + '</option>';
+        selectEl.innerHTML = html;
+
+        if (selectedVal && unique.includes(selectedVal)) {
+          selectEl.value = selectedVal;
+          inputEl.classList.add('hidden');
+          inputEl.value = '';
+        } else if (selectedVal) {
+          selectEl.value = ADD_NEW_VAL;
+          inputEl.classList.remove('hidden');
+          inputEl.value = selectedVal;
+        } else {
+          selectEl.value = '';
+          inputEl.classList.add('hidden');
+          inputEl.value = '';
+        }
+      }
+
+      function populateInstrumentSelect(selectedVal) {
+        const selectEl = document.getElementById('f-inst');
+        const inputEl = document.getElementById('f-inst-new');
+        const defaultInsts = INSTRUMENT_GROUPS.reduce((acc, g) => acc.concat(g.items), []);
+        const customInsts = (Array.isArray(catalog.instruments) ? catalog.instruments : [])
+          .filter(item => item && !defaultInsts.includes(item))
+          .sort((a, b) => a.localeCompare(b));
+
+        let html = '<option value="">' + escapeHTML(t('selectOption')) + '</option>';
+        INSTRUMENT_GROUPS.forEach(group => {
+          html += '<optgroup label="' + escapeHTML(group.label) + '">';
+          group.items.forEach(inst => {
+            html += '<option value="' + escapeHTML(inst) + '">' + escapeHTML(inst) + '</option>';
+          });
+          html += '</optgroup>';
+        });
+
+        if (customInsts.length) {
+          html += '<optgroup label="Outros">';
+          customInsts.forEach(inst => {
+            html += '<option value="' + escapeHTML(inst) + '">' + escapeHTML(inst) + '</option>';
+          });
+          html += '</optgroup>';
+        }
+
+        html += '<option value="' + ADD_NEW_VAL + '">' + escapeHTML(t('addNewOpt')) + '</option>';
+        selectEl.innerHTML = html;
+
+        const allAvailable = defaultInsts.concat(customInsts);
+        if (selectedVal && allAvailable.includes(selectedVal)) {
+          selectEl.value = selectedVal;
+          inputEl.classList.add('hidden');
+          inputEl.required = false;
+          inputEl.value = '';
+        } else if (selectedVal) {
+          selectEl.value = ADD_NEW_VAL;
+          inputEl.classList.remove('hidden');
+          inputEl.required = true;
+          inputEl.value = selectedVal;
+        } else {
+          selectEl.value = '';
+          inputEl.classList.add('hidden');
+          inputEl.required = false;
+          inputEl.value = '';
+        }
+      }
+
+      function getFieldValue(selectId, inputId) {
+        const sel = document.getElementById(selectId);
+        const inp = document.getElementById(inputId);
+        if (sel.disabled) return '';
+        if (sel.value === ADD_NEW_VAL) return inp.value.trim();
+        return sel.value.trim();
+      }
+
+      function refreshFormStateSelect(selState, selCity, selHouse, selReg, selLoc, selInst) {
+        const pais = document.getElementById('f-pais').value;
+        const defaultStates = DEFAULT_GEO[pais] ? Object.keys(DEFAULT_GEO[pais]) : [];
+        const customStates = catalog.states[pais] || [];
+        populateSelectWithAddNew(
+          document.getElementById('f-estado'),
+          document.getElementById('f-estado-new'),
+          defaultStates.concat(customStates),
+          selState || '',
+          ''
+        );
+        refreshFormCitySelect(selCity || '', selHouse || '', selReg || '', selLoc || '', selInst || '');
+      }
+
+      function refreshFormCitySelect(selCity, selHouse, selReg, selLoc, selInst) {
+        const pais = document.getElementById('f-pais').value;
+        const estado = getFieldValue('f-estado', 'f-estado-new');
+        const defCities = (DEFAULT_GEO[pais] && DEFAULT_GEO[pais][estado]) ? DEFAULT_GEO[pais][estado] : [];
+        const custCities = catalog.cities[pais + '|' + estado] || [];
+        populateSelectWithAddNew(
+          document.getElementById('f-cidade'),
+          document.getElementById('f-cidade-new'),
+          defCities.concat(custCities),
+          selCity || '',
+          ''
+        );
+        refreshFormHouseSelect(selHouse || '', selReg || '', selLoc || '', selInst || '');
+      }
+
+      function refreshFormHouseSelect(selHouse, selReg, selLoc, selInst) {
+        const pais = document.getElementById('f-pais').value;
+        const estado = getFieldValue('f-estado', 'f-estado-new');
+        const cidade = getFieldValue('f-cidade', 'f-cidade-new');
+        const custHouses = catalog.houses[pais + '|' + estado + '|' + cidade] || [];
+        populateSelectWithAddNew(
+          document.getElementById('f-casa'),
+          document.getElementById('f-casa-new'),
+          custHouses,
+          selHouse || '',
+          ''
+        );
+        refreshFormLeadershipSelects(selReg || '', selLoc || '', selInst || '');
+      }
+
+      function refreshFormLeadershipSelects(selReg, selLoc, selInst) {
+        const pais = document.getElementById('f-pais').value;
+        const estado = getFieldValue('f-estado', 'f-estado-new');
+        const cidade = getFieldValue('f-cidade', 'f-cidade-new');
+        const casa = getFieldValue('f-casa', 'f-casa-new');
+        const casaKey = getCasaKey(pais, estado, cidade, casa);
+
+        if (!casaKey) {
+          const msg = t('selectHouseFirst');
+          populateSelectWithAddNew(document.getElementById('f-regional'), document.getElementById('f-regional-new'), [], '', msg);
+          populateSelectWithAddNew(document.getElementById('f-local'), document.getElementById('f-local-new'), [], '', msg);
+          populateSelectWithAddNew(document.getElementById('f-instrutor'), document.getElementById('f-instrutor-new'), [], '', msg);
+          return;
+        }
+
+        const bucket = ensureCasaLeadersBucket(casaKey);
+        populateSelectWithAddNew(document.getElementById('f-regional'), document.getElementById('f-regional-new'), bucket.regionais, selReg || '', '');
+        populateSelectWithAddNew(document.getElementById('f-local'), document.getElementById('f-local-new'), bucket.locais, selLoc || '', '');
+        populateSelectWithAddNew(document.getElementById('f-instrutor'), document.getElementById('f-instrutor-new'), bucket.instrutores, selInst || '', '');
+      }
+
+      function updateMinorVisibility() {
+        const dob = document.getElementById('f-nasc').value;
+        const age = calculateAge(dob);
+        const isMinor = age !== null && age < 18;
+        const box = document.getElementById('minor-section');
+        const rNome = document.getElementById('f-resp-nome');
+        const rTel = document.getElementById('f-resp-tel');
+        const rEnd = document.getElementById('f-resp-end');
+
+        if (isMinor) {
+          box.classList.remove('hidden');
+          rNome.required = true;
+          rTel.required = true;
+          rEnd.required = true;
+        } else {
+          box.classList.add('hidden');
+          rNome.required = false;
+          rTel.required = false;
+          rEnd.required = false;
+        }
+      }
+
+      function translateStudentModalLabels() {
+        document.getElementById('ms-sec-basic').textContent = t('secBasic');
+        document.getElementById('ms-sec-loc').textContent = t('secLoc');
+        document.getElementById('ms-sec-lead').textContent = t('secLead');
+        document.getElementById('ms-sec-milestones').textContent = t('secMilestones');
+        document.getElementById('ms-minor-alert').textContent = t('minorAlert');
+        document.getElementById('lbl-nome').textContent = t('fullName');
+        document.getElementById('lbl-nasc').textContent = t('birthDate');
+        document.getElementById('lbl-inst').textContent = t('instrument');
+        document.getElementById('lbl-status').textContent = t('status');
+        document.getElementById('lbl-teoria').textContent = t('theoryMethod');
+        document.getElementById('lbl-resp-nome').textContent = t('guardianName');
+        document.getElementById('lbl-resp-tel').textContent = t('guardianPhone');
+        document.getElementById('lbl-resp-end').textContent = t('guardianAddr');
+        document.getElementById('lbl-pais').textContent = t('country') + ' *';
+        document.getElementById('lbl-estado').textContent = t('stateProv');
+        document.getElementById('lbl-cidade').textContent = t('city');
+        document.getElementById('lbl-casa').textContent = t('prayerHouse');
+        document.getElementById('lbl-regional').textContent = t('regionalOverseer');
+        document.getElementById('lbl-local').textContent = t('localOverseer');
+        document.getElementById('lbl-instrutor').textContent = t('instructor');
+        document.getElementById('lbl-dt-inicio').textContent = t('dtStart');
+        document.getElementById('lbl-dt-batismo').textContent = t('dtBaptism');
+        document.getElementById('lbl-dt-ensaios').textContent = t('dtRehearsal');
+        document.getElementById('lbl-dt-rjm').textContent = t('dtRjm');
+        document.getElementById('lbl-dt-culto').textContent = t('dtService');
+        document.getElementById('lbl-dt-ofic').textContent = t('dtOfficial');
+        document.getElementById('ms-cancel-btn').textContent = t('cancel');
+        document.getElementById('ms-save-btn').textContent = t('saveStudent');
+      }
+
+      function openStudentModal(studentId) {
+        translateStudentModalLabels();
+        const s = studentId ? getStudentById(studentId) : null;
+        document.getElementById('ms-title').textContent = s ? t('editStudent') : t('newStudent');
+        document.getElementById('f-id').value = s ? s.id : '';
+        document.getElementById('f-nome').value = s ? s.nome : '';
+        document.getElementById('f-nasc').value = s ? s.dataNascimento : '';
+        populateInstrumentSelect(s ? s.instrumento : '');
+        document.getElementById('f-status').value = s ? s.status : 'Ativo';
+        document.getElementById('f-teoria').value = s ? s.theoryType : 'MSA';
+        document.getElementById('f-resp-nome').value = s ? s.responsavelNome : '';
+        document.getElementById('f-resp-tel').value = s ? s.responsavelTelefone : '';
+        document.getElementById('f-resp-end').value = s ? s.responsavelEndereco : '';
+        document.getElementById('f-dt-inicio').value = s ? s.dataInicio : getTodayISO();
+        document.getElementById('f-dt-batismo').value = s ? s.dataBatismo : '';
+        document.getElementById('f-dt-ensaios').value = s ? s.inicioEnsaios : '';
+        document.getElementById('f-dt-rjm').value = s ? s.inicioRJM : '';
+        document.getElementById('f-dt-culto').value = s ? s.inicioCulto : '';
+        document.getElementById('f-dt-ofic').value = s ? s.dataOficializacao : '';
+
+        const paisSel = document.getElementById('f-pais');
+        paisSel.innerHTML = COUNTRIES.map(c =>
+          '<option value="' + escapeHTML(c.name) + '">' + c.flag + ' ' + escapeHTML(c.name) + '</option>'
+        ).join('');
+        paisSel.value = s ? s.pais : 'Brasil';
+
+        refreshFormStateSelect(
+          s ? s.estadoProvincia : '',
+          s ? s.cidade : '',
+          s ? s.casaOracao : '',
+          s ? s.encarregadoRegional : '',
+          s ? s.encarregadoLocal : '',
+          s ? s.instrutor : ''
+        );
+
+        updateMinorVisibility();
+        document.getElementById('modal-student').classList.remove('hidden');
+      }
+
+      /* =========================================================
+         11. MODAL DE PERFIL, WHATSAPP E PORTARIA
+      ========================================================== */
+      function buildWhatsAppSummary(s) {
+        const th = getTheoryStats(s);
+        const hy = getHymnStats(s);
+        const lines = [
+          '*' + t('appTitle') + '*',
+          t('studentsTitle') + ': ' + s.nome + ' (' + s.instrumento + ')',
+          t('prayerHouse') + ': ' + (s.casaOracao || '—') + ' (' + s.pais + ')',
+          t('instructor') + ': ' + (s.instrutor || '—'),
+          t('daysPresent') + ': ' + s.diasPresentes,
+          th.type + ': ' + th.done + '/' + th.total + ' (' + th.pct + '%)',
+          t('hymns') + ': ' + hy.approved + '/480 ' + t('approved') + ' · ' + hy.studying + ' ' + t('studying')
+        ];
+        return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function openProfileModal(studentId) {
+        const s = getStudentById(studentId);
+        if (!s) return;
+        const age = calculateAge(s.dataNascimento);
+        const isMinor = age !== null && age < 18;
+        const th = getTheoryStats(s);
+        const hy = getHymnStats(s);
+        const recentGate = appData.attendance.filter(a => a.studentId === s.id).slice(-5).reverse();
+
+        document.getElementById('mp-title').textContent = s.nome;
+
+        const phoneClean = (s.responsavelTelefone || '').replace(/\D/g, '');
+
+        document.getElementById('mp-body').innerHTML =
+          '<div class="stack" style="gap:16px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+              '<div>' +
+                '<div style="font-size:15px;font-weight:600;">' + getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) + '</div>' +
+                '<div style="font-size:12px;color:var(--muted);">' +
+                  escapeHTML([s.casaOracao, s.cidade, s.estadoProvincia, s.pais].filter(Boolean).join(' · ')) +
+                '</div>' +
+              '</div>' +
+              '<span class="badge ' + (s.status === 'Ativo' ? 'badge-blue' : s.status === 'Oficializado' ? 'badge-green' : 'badge-gray') + '">' +
+                escapeHTML(translateStatus(s.status)) +
+              '</span>' +
+            '</div>' +
+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">' +
+              '<div class="timeline-item"><span>' + escapeHTML(t('daysPresent')) + '</span><strong>' + s.diasPresentes + '</strong></div>' +
+              '<div class="timeline-item"><span>' + escapeHTML(t('journeyTime')) + '</span><strong>' + escapeHTML(calcJourneyText(s.dataInicio, s.dataOficializacao)) + '</strong></div>' +
+              '<div class="timeline-item"><span>' + th.type + '</span><strong>' + th.done + '/' + th.total + ' (' + th.pct + '%)</strong></div>' +
+              '<div class="timeline-item"><span>' + escapeHTML(t('hymns')) + '</span><strong>' + hy.approved + '/480</strong></div>' +
+            '</div>' +
+
+            '<div style="font-size:13px;background:#f5f5f7;padding:14px;border-radius:14px;display:grid;gap:6px;">' +
+              '<div><strong>' + escapeHTML(t('regionalOverseer')) + ':</strong> ' + escapeHTML(s.encarregadoRegional || '—') + '</div>' +
+              '<div><strong>' + escapeHTML(t('localOverseer')) + ':</strong> ' + escapeHTML(s.encarregadoLocal || '—') + '</div>' +
+              '<div><strong>' + escapeHTML(t('instructor')) + ':</strong> ' + escapeHTML(s.instrutor || '—') + '</div>' +
+            '</div>' +
+
+            (isMinor
+              ? '<div class="minor-box" style="margin-top:0;">' +
+                  '<div style="font-size:12px;font-weight:700;color:var(--amber-text);margin-bottom:6px;">' + escapeHTML(t('minor')) + ' (' + age + ' ' + escapeHTML(t('yearsOld')) + ')</div>' +
+                  '<div style="font-size:13px;display:grid;gap:4px;">' +
+                    '<div><strong>' + escapeHTML(t('guardianName').replace(' *', '')) + ':</strong> ' + escapeHTML(s.responsavelNome || '—') + '</div>' +
+                    '<div><strong>' + escapeHTML(t('guardianPhone').replace(' *', '')) + ':</strong> ' + escapeHTML(s.responsavelTelefone || '—') + '</div>' +
+                    '<div><strong>' + escapeHTML(t('guardianAddr').replace(' *', '')) + ':</strong> ' + escapeHTML(s.responsavelEndereco || '—') + '</div>' +
+                  '</div>' +
+                  (phoneClean
+                    ? '<div style="margin-top:10px;"><a class="btn btn-green btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + phoneClean + '">' + escapeHTML(t('callGuardian')) + '</a></div>'
+                    : '') +
+                '</div>'
+              : '') +
+
+            '<div>' +
+              '<div class="form-section-title" style="margin-top:0;">' + escapeHTML(t('secMilestones')) + '</div>' +
+              '<div class="timeline">' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtStart')) + '</span><strong>' + formatDateBR(s.dataInicio) + '</strong></div>' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtBaptism')) + '</span><strong>' + formatDateBR(s.dataBatismo) + '</strong></div>' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtRehearsal')) + '</span><strong>' + formatDateBR(s.inicioEnsaios) + '</strong></div>' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtRjm')) + '</span><strong>' + formatDateBR(s.inicioRJM) + '</strong></div>' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtService')) + '</span><strong>' + formatDateBR(s.inicioCulto) + '</strong></div>' +
+                '<div class="timeline-item"><span>' + escapeHTML(t('dtOfficial')) + '</span><strong>' + formatDateBR(s.dataOficializacao) + '</strong></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="form-section-title" style="margin-top:0;">' + escapeHTML(t('gateHistory')) + '</div>' +
+              (recentGate.length === 0
+                ? '<div style="font-size:13px;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>'
+                : '<div class="mini-box">' + recentGate.map(r =>
+                    '<div class="mini-row">' +
+                      '<span>' + formatDateBR(r.date) + ' · ' + escapeHTML(r.entryTime) + (r.exitTime ? ' → ' + escapeHTML(r.exitTime) : '') + '</span>' +
+                      '<span style="color:var(--muted);font-size:12px;">' + escapeHTML(r.pickedUpBy || t('inClass')) + '</span>' +
+                    '</div>'
+                  ).join('') + '</div>') +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('mp-footer').innerHTML =
+          '<a class="btn btn-green btn-sm" target="_blank" rel="noopener" href="' + buildWhatsAppSummary(s) + '">' + escapeHTML(t('sendWhatsapp')) + '</a>' +
+          '<button type="button" class="btn btn-navy btn-sm" data-action="gen-pdf" data-id="' + s.id + '">' + escapeHTML(t('downloadPdf')) + '</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="edit-student" data-id="' + s.id + '">' + escapeHTML(t('edit')) + '</button>';
+
+        document.getElementById('modal-profile').classList.remove('hidden');
+      }
+
+      function openCheckoutModal(attId) {
+        const rec = appData.attendance.find(a => a.id === attId);
+        if (!rec) return;
+        const s = getStudentById(rec.studentId);
+        if (!s) return;
+
+        document.getElementById('mc-title').textContent = t('checkOut');
+        document.getElementById('lbl-picked-by').textContent = t('whoPicked');
+        document.getElementById('mc-cancel-btn').textContent = t('cancel');
+        document.getElementById('mc-confirm-btn').textContent = t('confirmExit');
+        document.getElementById('mc-att-id').value = rec.id;
+        document.getElementById('mc-student-info').innerHTML =
+          '<strong>' + escapeHTML(s.nome) + '</strong> · ' + escapeHTML(t('arrivedAt')) + ' ' + escapeHTML(rec.entryTime);
+        document.getElementById('mc-picked-by').value = '';
+
+        const quickBox = document.getElementById('mc-quick-resp');
+        if (s.responsavelNome) {
+          quickBox.classList.remove('hidden');
+          quickBox.innerHTML =
+            '<button type="button" class="btn btn-soft btn-sm" data-action="fill-guardian" data-name="' + escapeHTML(s.responsavelNome) + '">' +
+              escapeHTML(t('useGuardian')) + ': ' + escapeHTML(s.responsavelNome) +
+            '</button>';
+        } else {
+          quickBox.classList.add('hidden');
+          quickBox.innerHTML = '';
+        }
+
+        document.getElementById('modal-checkout').classList.remove('hidden');
+        setTimeout(() => document.getElementById('mc-picked-by').focus(), 60);
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+      }
+
+      /* =========================================================
+         12. GERAÇÃO DE PDF (jsPDF + FALLBACK IMPRESSÃO)
+      ========================================================== */
+      function generateStudentPDF(studentId) {
+        const s = getStudentById(studentId);
+        if (!s) return;
+
+        const th = getTheoryStats(s);
+        const hy = getHymnStats(s);
+        const age = calculateAge(s.dataNascimento);
+        const approvedList = [];
+        const studyingList = [];
+        for (let i = 1; i <= 480; i++) {
+          if (s.hinos[i] === 2) approvedList.push(i);
+          else if (s.hinos[i] === 1) studyingList.push(i);
+        }
+
+        const hasJsPDF = window.jspdf && typeof window.jspdf.jsPDF === 'function';
+        if (!hasJsPDF) {
+          const sheet = document.getElementById('print-sheet');
+          sheet.innerHTML =
+            '<h1>' + escapeHTML(t('appTitle')) + ' — ' + escapeHTML(s.nome) + '</h1>' +
+            '<p><strong>' + escapeHTML(t('instrument').replace(' *', '')) + ':</strong> ' + escapeHTML(s.instrumento) +
+            ' | <strong>' + escapeHTML(t('status')) + ':</strong> ' + escapeHTML(translateStatus(s.status)) + '</p>' +
+            '<p><strong>' + escapeHTML(t('secLoc')) + ':</strong> ' + escapeHTML([s.casaOracao, s.cidade, s.estadoProvincia, s.pais].filter(Boolean).join(', ')) + '</p>' +
+            '<p><strong>' + escapeHTML(t('regionalOverseer')) + ':</strong> ' + escapeHTML(s.encarregadoRegional || '—') +
+            ' | <strong>' + escapeHTML(t('localOverseer')) + ':</strong> ' + escapeHTML(s.encarregadoLocal || '—') +
+            ' | <strong>' + escapeHTML(t('instructor')) + ':</strong> ' + escapeHTML(s.instrutor || '—') + '</p>' +
+            '<h2>' + escapeHTML(t('secMilestones')) + '</h2>' +
+            '<p>' + escapeHTML(t('daysPresent')) + ': ' + s.diasPresentes + ' | ' + escapeHTML(t('journeyTime')) + ': ' + escapeHTML(calcJourneyText(s.dataInicio, s.dataOficializacao)) + '</p>' +
+            '<p>' + escapeHTML(t('dtStart')) + ': ' + formatDateBR(s.dataInicio) + ' | ' + escapeHTML(t('dtBaptism')) + ': ' + formatDateBR(s.dataBatismo) + ' | ' + escapeHTML(t('dtOfficial')) + ': ' + formatDateBR(s.dataOficializacao) + '</p>' +
+            '<h2>' + escapeHTML(t('progressTitle')) + '</h2>' +
+            '<p>' + th.type + ': ' + th.done + '/' + th.total + ' (' + th.pct + '%)</p>' +
+            '<p>' + escapeHTML(t('methodName')) + ': ' + escapeHTML(s.metodoNome || '—') + ' (' + s.metodoLicoes.length + ')</p>' +
+            '<p>' + escapeHTML(t('hymns')) + ' ' + escapeHTML(t('approved')) + ' (' + hy.approved + '/480): ' + (approvedList.join(', ') || '—') + '</p>';
+          showToast(t('toastPdfPrint'));
+          window.print();
+          return;
+        }
+
+        try {
+          const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+          let y = 18;
+          const pageH = 282;
+
+          function checkPage(needed) {
+            if (y + needed > pageH) {
+              doc.addPage();
+              y = 18;
+            }
+          }
+
+          /* Cabeçalho */
+          doc.setFillColor(29, 29, 31);
+          doc.rect(0, 0, 210, 28, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(16);
+          doc.text(t('appTitle'), 14, 13);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.text(s.nome + '  |  ' + s.instrumento + '  |  ' + formatDateBR(getTodayISO()), 14, 21);
+
+          y = 38;
+          doc.setTextColor(29, 29, 31);
+
+          function section(title) {
+            checkPage(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(0, 113, 227);
+            doc.text(title.toUpperCase(), 14, y);
+            y += 2;
+            doc.setDrawColor(220, 220, 225);
+            doc.line(14, y, 196, y);
+            y += 6;
+            doc.setTextColor(29, 29, 31);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+          }
+
+          function addLine(txt) {
+            const lines = doc.splitTextToSize(String(txt), 182);
+            checkPage(lines.length * 5 + 2);
+            doc.text(lines, 14, y);
+            y += lines.length * 5 + 1.5;
+          }
+
+          section(t('secBasic'));
+          addLine(t('fullName').replace(' *', '') + ': ' + s.nome + (age !== null ? ' (' + age + ' ' + t('yearsOld') + ')' : ''));
+          addLine(t('instrument').replace(' *', '') + ': ' + s.instrumento + '   |   ' + t('status') + ': ' + translateStatus(s.status));
+          addLine(t('secLoc') + ': ' + ([s.casaOracao, s.cidade, s.estadoProvincia, s.pais].filter(Boolean).join(', ') || '—'));
+          addLine(t('regionalOverseer') + ': ' + (s.encarregadoRegional || '—') + '   |   ' + t('localOverseer') + ': ' + (s.encarregadoLocal || '—'));
+          addLine(t('instructor') + ': ' + (s.instrutor || '—'));
+
+          if (age !== null && age < 18) {
+            y += 2;
+            section(t('minor'));
+            addLine(t('guardianName').replace(' *', '') + ': ' + (s.responsavelNome || '—'));
+            addLine(t('guardianPhone').replace(' *', '') + ': ' + (s.responsavelTelefone || '—'));
+            addLine(t('guardianAddr').replace(' *', '') + ': ' + (s.responsavelEndereco || '—'));
+          }
+
+          y += 2;
+          section(t('secMilestones'));
+          addLine(t('daysPresent') + ': ' + s.diasPresentes + '   |   ' + t('journeyTime') + ': ' + calcJourneyText(s.dataInicio, s.dataOficializacao));
+          addLine(t('dtStart') + ': ' + formatDateBR(s.dataInicio) + '   |   ' + t('dtBaptism') + ': ' + formatDateBR(s.dataBatismo));
+          addLine(t('dtRehearsal') + ': ' + formatDateBR(s.inicioEnsaios) + '   |   ' + t('dtRjm') + ': ' + formatDateBR(s.inicioRJM));
+          addLine(t('dtService') + ': ' + formatDateBR(s.inicioCulto) + '   |   ' + t('dtOfficial') + ': ' + formatDateBR(s.dataOficializacao));
+
+          y += 2;
+          section(t('progressTitle'));
+          addLine(th.type + ': ' + th.done + '/' + th.total + ' (' + th.pct + '%)');
+          addLine(t('methodName') + ': ' + (s.metodoNome || '—'));
+          if (s.metodoLicoes.length) {
+            s.metodoLicoes.slice(-8).forEach(l => {
+              addLine('  ' + (l.done ? '[OK] ' : '[  ] ') + formatDateBR(l.data) + ': ' + l.titulo + (l.obs ? ' (' + l.obs + ')' : ''));
+            });
+          }
+          addLine(t('hymns') + ' ' + t('approved') + ' (' + hy.approved + '/480): ' + (approvedList.join(', ') || '—'));
+          if (studyingList.length) {
+            addLine(t('hymns') + ' ' + t('studying') + ' (' + hy.studying + '): ' + studyingList.join(', '));
+          }
+
+          const recent = appData.attendance.filter(a => a.studentId === s.id).slice(-6).reverse();
+          if (recent.length) {
+            y += 2;
+            section(t('gateHistory'));
+            recent.forEach(r => {
+              addLine(formatDateBR(r.date) + '  |  ' + r.entryTime + (r.exitTime ? ' - ' + r.exitTime : '') + '  |  ' + (r.pickedUpBy || t('inClass')));
+            });
+          }
+
+          const safeName = (s.nome || 'Aluno').replace(/[^a-zA-Z0-9_-]+/g, '_');
+          doc.save('Ficha_' + safeName + '.pdf');
+          showToast(t('toastPdfReady'));
+        } catch (err) {
+          console.error('Erro ao gerar PDF:', err);
+          window.print();
+        }
+      }
+
+      /* =========================================================
+         13. EVENTOS (DELEGAÇÃO LIMPA)
+      ========================================================== */
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) {
+          if (e.target.classList.contains('modal-backdrop')) closeAllModals();
+          return;
+        }
+
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+
+        if (action === 'go-tab') {
+          state.tab = btn.getAttribute('data-tab-target');
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'new-student') {
+          closeAllModals();
+          openStudentModal('');
+        } else if (action === 'edit-student') {
+          closeAllModals();
+          openStudentModal(id);
+        } else if (action === 'open-profile') {
+          openProfileModal(id);
+        } else if (action === 'open-progress') {
+          state.selectedStudentId = id;
+          state.tab = 'progresso';
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'gen-pdf') {
+          generateStudentPDF(id);
+        } else if (action === 'close-modal') {
+          closeAllModals();
+        } else if (action === 'dash-country') {
+          state.dashCountry = btn.getAttribute('data-country') || '';
+          state.dashState = '';
+          state.dashCity = '';
+          state.dashHouse = '';
+          renderApp();
+        } else if (action === 'dash-clear') {
+          state.dashCountry = '';
+          state.dashState = '';
+          state.dashCity = '';
+          state.dashHouse = '';
+          renderApp();
+        } else if (action === 'stu-status') {
+          state.studentsStatus = btn.getAttribute('data-status');
+          renderApp();
+        } else if (action === 'ask-delete') {
+          const s = getStudentById(id);
+          if (!s) return;
+          state.deleteTargetId = id;
+          document.getElementById('md-title').textContent = t('deleteTitle');
+          document.getElementById('md-text').textContent = t('deleteConfirm', { name: s.nome });
+          document.getElementById('md-cancel-btn').textContent = t('cancel');
+          document.getElementById('md-confirm-btn').textContent = t('del');
+          document.getElementById('modal-delete').classList.remove('hidden');
+        } else if (action === 'check-in') {
+          const s = getStudentById(id);
+          if (!s) return;
+          const today = getTodayISO();
+          const already = appData.attendance.find(a => a.studentId === id && a.date === today);
+          if (!already) {
+            appData.attendance.push({
+              id: 'att_' + Date.now(),
+              studentId: id,
+              date: today,
+              entryTime: getNowTime(),
+              exitTime: '',
+              pickedUpBy: ''
+            });
+            s.diasPresentes = (s.diasPresentes || 0) + 1;
+            saveData();
+            showToast(t('toastCheckIn'));
+            renderApp();
+          }
+        } else if (action === 'open-checkout') {
+          openCheckoutModal(btn.getAttribute('data-att-id'));
+        } else if (action === 'fill-guardian') {
+          document.getElementById('mc-picked-by').value = btn.getAttribute('data-name') || '';
+        } else if (action === 'prog-subtab') {
+          state.progressSubTab = btn.getAttribute('data-sub');
+          renderApp();
+        } else if (action === 'set-theory-type') {
+          const s = getStudentById(state.selectedStudentId);
+          if (s) {
+            s.theoryType = btn.getAttribute('data-tt');
+            saveData();
+            renderApp();
+          }
+        } else if (action === 'toggle-theory') {
+          const s = getStudentById(state.selectedStudentId);
+          if (!s) return;
+          const num = btn.getAttribute('data-num');
+          const map = s.theoryType === 'MTS' ? s.mts : s.msa;
+          if (map[num]) delete map[num];
+          else map[num] = getTodayISO();
+          saveData();
+          renderApp();
+        } else if (action === 'del-lesson') {
+          const s = getStudentById(state.selectedStudentId);
+          if (!s) return;
+          const lid = btn.getAttribute('data-lid');
+          s.metodoLicoes = s.metodoLicoes.filter(l => l.id !== lid);
+          saveData();
+          renderApp();
+        } else if (action === 'toggle-lesson') {
+          const s = getStudentById(state.selectedStudentId);
+          if (!s) return;
+          const lid = btn.getAttribute('data-lid');
+          const les = s.metodoLicoes.find(l => l.id === lid);
+          if (les) {
+            les.done = !les.done;
+            saveData();
+            renderApp();
+          }
+        } else if (action === 'save-method-name') {
+          const s = getStudentById(state.selectedStudentId);
+          const inp = document.getElementById('prog-method-name');
+          if (s && inp) {
+            s.metodoNome = inp.value.trim();
+            saveData();
+            showToast(t('toastSaved'));
+          }
+        } else if (action === 'hymn-filter') {
+          state.hymnFilter = btn.getAttribute('data-hf');
+          renderApp();
+        } else if (action === 'cycle-hymn') {
+          const s = getStudentById(state.selectedStudentId);
+          if (!s) return;
+          const n = btn.getAttribute('data-hymn');
+          const cur = s.hinos[n] || 0;
+          const next = (cur + 1) % 3;
+          if (next === 0) delete s.hinos[n];
+          else s.hinos[n] = next;
+          saveData();
+          renderApp();
+        }
+      });
+
+      /* Confirmação de Exclusão */
+      document.getElementById('md-confirm-btn').addEventListener('click', function () {
+        if (!state.deleteTargetId) return;
+        appData.students = appData.students.filter(s => s.id !== state.deleteTargetId);
+        appData.attendance = appData.attendance.filter(a => a.studentId !== state.deleteTargetId);
+        if (state.selectedStudentId === state.deleteTargetId) {
+          state.selectedStudentId = appData.students[0] ? appData.students[0].id : '';
+        }
+        state.deleteTargetId = '';
+        saveData();
+        closeAllModals();
+        showToast(t('toastDeleted'));
+        renderApp();
+      });
+
+      /* Eventos de Change (Selects) */
+      document.addEventListener('change', function (e) {
+        const id = e.target.id;
+
+        if (id === 'lang-selector') {
+          currentCountryCode = e.target.value;
+          try { localStorage.setItem(STORAGE_LANG_KEY, currentCountryCode); } catch (err) {}
+          renderApp();
+          return;
+        }
+        if (id === 'dash-f-country') {
+          state.dashCountry = e.target.value;
+          state.dashState = '';
+          state.dashCity = '';
+          state.dashHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'dash-f-state') {
+          state.dashState = e.target.value;
+          state.dashCity = '';
+          state.dashHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'dash-f-city') {
+          state.dashCity = e.target.value;
+          state.dashHouse = '';
+          renderApp();
+          return;
+        }
+        if (id === 'dash-f-house') {
+          state.dashHouse = e.target.value;
+          renderApp();
+          return;
+        }
+        if (id === 'stu-f-country') {
+          state.studentsCountry = e.target.value;
+          renderApp();
+          return;
+        }
+        if (id === 'stu-f-house') {
+          state.studentsHouse = e.target.value;
+          renderApp();
+          return;
+        }
+        if (id === 'prog-student-select') {
+          state.selectedStudentId = e.target.value;
+          renderApp();
+          return;
+        }
+        if (id === 'f-nasc') {
+          updateMinorVisibility();
+          return;
+        }
+        if (id === 'f-inst') {
+          const inp = document.getElementById('f-inst-new');
+          if (e.target.value === ADD_NEW_VAL) {
+            inp.classList.remove('hidden');
+            inp.required = true;
+            inp.focus();
+          } else {
+            inp.classList.add('hidden');
+            inp.required = false;
+            inp.value = '';
+          }
+          return;
+        }
+
+        /* Cascata no Modal de Cadastro */
+        if (id === 'f-pais') {
+          refreshFormStateSelect('', '', '', '', '', '');
+          return;
+        }
+        if (id === 'f-estado') {
+          const inp = document.getElementById('f-estado-new');
+          if (e.target.value === ADD_NEW_VAL) { inp.classList.remove('hidden'); inp.focus(); }
+          else { inp.classList.add('hidden'); inp.value = ''; }
+          refreshFormCitySelect('', '', '', '', '');
+          return;
+        }
+        if (id === 'f-cidade') {
+          const inp = document.getElementById('f-cidade-new');
+          if (e.target.value === ADD_NEW_VAL) { inp.classList.remove('hidden'); inp.focus(); }
+          else { inp.classList.add('hidden'); inp.value = ''; }
+          refreshFormHouseSelect('', '', '', '');
+          return;
+        }
+        if (id === 'f-casa') {
+          const inp = document.getElementById('f-casa-new');
+          if (e.target.value === ADD_NEW_VAL) { inp.classList.remove('hidden'); inp.focus(); }
+          else { inp.classList.add('hidden'); inp.value = ''; }
+          refreshFormLeadershipSelects('', '', '');
+          return;
+        }
+        if (id === 'f-regional' || id === 'f-local' || id === 'f-instrutor') {
+          const inp = document.getElementById(id + '-new');
+          if (e.target.value === ADD_NEW_VAL) { inp.classList.remove('hidden'); inp.focus(); }
+          else { inp.classList.add('hidden'); inp.value = ''; }
+          return;
+        }
+      });
+
+      /* Eventos de Input (Pesquisas cirúrgicas sem perder o foco!) */
+      document.addEventListener('input', function (e) {
+        const id = e.target.id;
+
+        if (id === 'dash-search') {
+          state.dashSearch = e.target.value;
+          const box = document.getElementById('dash-students-list');
+          if (box) box.innerHTML = renderDashStudentsHTML();
+          return;
+        }
+        if (id === 'dash-leader-search') {
+          state.dashLeaderSearch = e.target.value;
+          const box = document.getElementById('dash-leadership-list');
+          if (box) box.innerHTML = renderDashLeadershipHTML(getScopedActiveStudents());
+          return;
+        }
+        if (id === 'stu-search') {
+          state.studentsSearch = e.target.value;
+          const box = document.getElementById('stu-list-container');
+          if (box) box.innerHTML = renderStudentsListHTML();
+          return;
+        }
+        if (id === 'hymn-search') {
+          state.hymnSearch = e.target.value;
+          const box = document.getElementById('hymn-grid-container');
+          if (box) box.innerHTML = renderHymnGridHTML(getStudentById(state.selectedStudentId));
+          return;
+        }
+        if (id === 'prog-method-name') {
+          const s = getStudentById(state.selectedStudentId);
+          if (s) {
+            s.metodoNome = e.target.value;
+            saveData();
+          }
+          return;
+        }
+
+        /* Atualiza cascata ao digitar novos itens inline no modal */
+        if (id === 'f-estado-new') { refreshFormCitySelect('', '', '', '', ''); return; }
+        if (id === 'f-cidade-new') { refreshFormHouseSelect('', '', '', ''); return; }
+        if (id === 'f-casa-new') { refreshFormLeadershipSelects('', '', ''); return; }
+      });
+
+      /* Eventos de Submit (Formulários) */
+      document.addEventListener('submit', function (e) {
+        if (e.target.id === 'form-student') {
+          e.preventDefault();
+          const editId = document.getElementById('f-id').value;
+          const existing = editId ? getStudentById(editId) : null;
+
+          const payload = {
+            nome: document.getElementById('f-nome').value.trim(),
+            dataNascimento: document.getElementById('f-nasc').value,
+            instrumento: getFieldValue('f-inst', 'f-inst-new'),
+            status: document.getElementById('f-status').value,
+            theoryType: document.getElementById('f-teoria').value,
+            responsavelNome: document.getElementById('f-resp-nome').value.trim(),
+            responsavelTelefone: document.getElementById('f-resp-tel').value.trim(),
+            responsavelEndereco: document.getElementById('f-resp-end').value.trim(),
+            pais: document.getElementById('f-pais').value,
+            estadoProvincia: getFieldValue('f-estado', 'f-estado-new'),
+            cidade: getFieldValue('f-cidade', 'f-cidade-new'),
+            casaOracao: getFieldValue('f-casa', 'f-casa-new'),
+            encarregadoRegional: getFieldValue('f-regional', 'f-regional-new'),
+            encarregadoLocal: getFieldValue('f-local', 'f-local-new'),
+            instrutor: getFieldValue('f-instrutor', 'f-instrutor-new'),
+            dataInicio: document.getElementById('f-dt-inicio').value,
+            dataBatismo: document.getElementById('f-dt-batismo').value,
+            inicioEnsaios: document.getElementById('f-dt-ensaios').value,
+            inicioRJM: document.getElementById('f-dt-rjm').value,
+            inicioCulto: document.getElementById('f-dt-culto').value,
+            dataOficializacao: document.getElementById('f-dt-ofic').value
+          };
+
+          let savedStudent;
+          if (existing) {
+            Object.assign(existing, payload);
+            savedStudent = existing;
+          } else {
+            savedStudent = normalizeStudent(payload);
+            appData.students.unshift(savedStudent);
+            state.selectedStudentId = savedStudent.id;
+          }
+
+          syncCatalogFromStudent(savedStudent);
+          saveCatalog();
+          saveData();
+          closeAllModals();
+          showToast(t('toastSaved'));
+          renderApp();
+          return;
+        }
+
+        if (e.target.id === 'form-checkout') {
+          e.preventDefault();
+          const attId = document.getElementById('mc-att-id').value;
+          const picked = document.getElementById('mc-picked-by').value.trim();
+          const rec = appData.attendance.find(a => a.id === attId);
+          if (rec && picked) {
+            rec.exitTime = getNowTime();
+            rec.pickedUpBy = picked;
+            saveData();
+            closeAllModals();
+            showToast(t('toastCheckOut'));
+            renderApp();
+          }
+          return;
+        }
+
+        if (e.target.id === 'form-add-lesson') {
+          e.preventDefault();
+          const s = getStudentById(state.selectedStudentId);
+          if (!s) return;
+          const titulo = document.getElementById('new-lesson-title').value.trim();
+          const obs = document.getElementById('new-lesson-obs').value.trim();
+          const dataInput = document.getElementById('new-lesson-date');
+          const data = (dataInput && dataInput.value) ? dataInput.value : getTodayISO();
+          if (!titulo) return;
+          s.metodoLicoes.push({
+            id: 'les_' + Date.now(),
+            titulo,
+            obs,
+            data,
+            done: false
+          });
+          saveData();
+          showToast(t('toastLessonAdded'));
+          renderApp();
+          return;
+        }
+      });
+
+      /* Inicialização */
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
