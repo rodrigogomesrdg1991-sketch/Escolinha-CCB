@@ -491,6 +491,70 @@
     .badge-green { background: var(--green-bg); color: var(--green-text); }
     .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
     .badge-gray { background: #f2f2f7; color: var(--text-soft); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+
+    /* Visão de Naipes e Alerta de Ausência (Etapa 4) */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .insights-grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+
+    .naipe-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .naipe-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .naipe-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 980px;
+      background: #f0f0f5;
+      overflow: hidden;
+    }
+
+    .naipe-fill {
+      height: 100%;
+      border-radius: 980px;
+      transition: width 0.3s ease;
+    }
+
+    .naipe-chips {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .absence-list {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .absence-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fff9f8;
+      border: 1px solid rgba(255, 59, 48, 0.16);
+    }
 
     .filter-bar {
       display: flex;
@@ -1538,7 +1602,16 @@
           reportPlayingService: 'Tocando no Culto Oficial',
           reportStudentsList: 'Relação de Alunos',
           toastGeneralPdfReady: 'Relatório Geral em PDF baixado!',
-          toastCsvReady: 'Planilha Excel/CSV baixada!'
+          toastCsvReady: 'Planilha Excel/CSV baixada!',
+          naipesTitle: 'Visão de Naipes (Orquestra)',
+          naipesSub: 'Equilíbrio de alunos ativos por família',
+          absenceAlertTitle: 'Alerta de Ausência (+30 dias)',
+          absenceAlertSub: 'Ativos sem presença registrada há mais de 30 dias',
+          absenceAllGood: 'Todos os alunos ativos estão com a frequência em dia!',
+          absenceDays: 'há {n} dias',
+          absenceNoRecord: 'Sem presença registrada',
+          absenceBadge: 'Ausente {n}d',
+          lastPresence: 'Última presença'
         },
         es: {
           appTitle: 'Escuela de Música CCB',
@@ -1685,7 +1758,16 @@
           reportPlayingService: 'Tocando en Culto Oficial',
           reportStudentsList: 'Lista de Alumnos',
           toastGeneralPdfReady: '¡Informe General en PDF descargado!',
-          toastCsvReady: '¡Planilla Excel/CSV descargada!'
+          toastCsvReady: '¡Planilla Excel/CSV descargada!',
+          naipesTitle: 'Visión por Familias (Orquesta)',
+          naipesSub: 'Equilibrio de alumnos activos por familia',
+          absenceAlertTitle: 'Alerta de Ausencia (+30 días)',
+          absenceAlertSub: 'Activos sin asistencia registrada hace más de 30 días',
+          absenceAllGood: '¡Todos los alumnos activos tienen asistencia al día!',
+          absenceDays: 'hace {n} días',
+          absenceNoRecord: 'Sin asistencia registrada',
+          absenceBadge: 'Ausente {n}d',
+          lastPresence: 'Última asistencia'
         },
         fr: {
           appTitle: 'École de Musique CCB',
@@ -2195,7 +2277,16 @@
           reportPlayingService: 'Playing in Official Service',
           reportStudentsList: 'Student Roster',
           toastGeneralPdfReady: 'General PDF Report downloaded!',
-          toastCsvReady: 'Excel/CSV Spreadsheet downloaded!'
+          toastCsvReady: 'Excel/CSV Spreadsheet downloaded!',
+          naipesTitle: 'Orchestra Sections',
+          naipesSub: 'Active student balance by instrument family',
+          absenceAlertTitle: 'Absence Alert (30+ days)',
+          absenceAlertSub: 'Active students with no check-in for over 30 days',
+          absenceAllGood: 'All active students have recent attendance!',
+          absenceDays: '{n} days ago',
+          absenceNoRecord: 'No attendance recorded',
+          absenceBadge: 'Absent {n}d',
+          lastPresence: 'Last check-in'
         },
         ja: {
           appTitle: 'CCB 音楽教室',
@@ -2983,6 +3074,36 @@
         return { approved, studying, notStudied, pct };
       }
 
+      function getAbsenceInfo(student) {
+        if (!student || student.status !== 'Ativo') {
+          return { isAbsent: false, daysSince: 0, lastDate: '', neverAttended: false };
+        }
+        const records = appData.attendance.filter(a => a.studentId === student.id && a.date);
+        let lastDate = '';
+        records.forEach(r => {
+          if (!lastDate || r.date > lastDate) lastDate = r.date;
+        });
+
+        const refIso = lastDate || student.dataInicio;
+        if (!refIso) {
+          return { isAbsent: false, daysSince: 0, lastDate: '', neverAttended: !lastDate };
+        }
+
+        const refDate = new Date(refIso + 'T00:00:00');
+        const todayDate = new Date(getTodayISO() + 'T00:00:00');
+        if (isNaN(refDate.getTime())) {
+          return { isAbsent: false, daysSince: 0, lastDate, neverAttended: !lastDate };
+        }
+
+        const daysSince = Math.floor((todayDate - refDate) / 86400000);
+        return {
+          isAbsent: daysSince >= 30,
+          daysSince: Math.max(0, daysSince),
+          lastDate,
+          neverAttended: !lastDate
+        };
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -3114,6 +3235,100 @@
             '<div class="mini-box">' +
               '<div class="mini-box-title">' + escapeHTML(t('instructor')) + ' (' + insList.length + ')</div>' +
               '<div class="mini-list">' + renderMiniRows(insList) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderDashInsightsHTML(scopedActive) {
+        /* 1. Visão de Naipes (Equilíbrio da Orquestra) */
+        const naipesMeta = [
+          { key: 'Cordas', color: '#0071e3' },
+          { key: 'Madeiras', color: '#34c759' },
+          { key: 'Metais', color: '#f59e0b' },
+          { key: 'Teclas', color: '#af52de' },
+          { key: 'Outros', color: '#86868b' }
+        ];
+        const byNaipe = {};
+        naipesMeta.forEach(n => { byNaipe[n.key] = { total: 0, instruments: {} }; });
+        scopedActive.forEach(s => {
+          const k = getInstrumentNaipe(s.instrumento);
+          const inst = (s.instrumento || '—').trim();
+          byNaipe[k].total += 1;
+          byNaipe[k].instruments[inst] = (byNaipe[k].instruments[inst] || 0) + 1;
+        });
+
+        const totalActive = scopedActive.length;
+        const naipesRows = naipesMeta
+          .filter(n => n.key !== 'Outros' || byNaipe.Outros.total > 0)
+          .map(n => {
+            const info = byNaipe[n.key];
+            const pct = totalActive ? Math.round((info.total / totalActive) * 100) : 0;
+            const det = Object.entries(info.instruments)
+              .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+              .map(([inst, qty]) => inst + ' (' + qty + ')')
+              .join(' · ');
+
+            return (
+              '<div class="naipe-row">' +
+                '<div class="naipe-head">' +
+                  '<strong style="color:var(--text);">' + escapeHTML(n.key) + '</strong>' +
+                  '<span style="color:var(--text-soft);font-weight:600;">' + info.total + ' <span style="color:var(--muted);font-weight:400;">(' + pct + '%)</span></span>' +
+                '</div>' +
+                '<div class="naipe-track"><div class="naipe-fill" style="width:' + pct + '%;background:' + n.color + ';"></div></div>' +
+                (det ? '<div class="naipe-chips">' + escapeHTML(det) + '</div>' : '') +
+              '</div>'
+            );
+          }).join('');
+
+        /* 2. Alerta Inteligente de Ausência (+30 dias) */
+        const absentStudents = scopedActive
+          .map(s => ({ student: s, info: getAbsenceInfo(s) }))
+          .filter(x => x.info.isAbsent)
+          .sort((a, b) => b.info.daysSince - a.info.daysSince);
+
+        const absenceHTML = absentStudents.length === 0
+          ? '<div style="padding:20px 14px;text-align:center;background:var(--green-bg);border:1px solid var(--green-border);border-radius:14px;color:var(--green-text);font-size:13px;font-weight:500;">' +
+              '✓ ' + escapeHTML(t('absenceAllGood')) +
+            '</div>'
+          : '<div class="absence-list">' +
+              absentStudents.map(({ student, info }) =>
+                '<div class="absence-item">' +
+                  '<div style="min-width:0;">' +
+                    '<div style="font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHTML(student.nome) + '</div>' +
+                    '<div style="font-size:11px;color:var(--muted);">' +
+                      escapeHTML(student.instrumento) +
+                      (student.casaOracao ? ' · ' + escapeHTML(student.casaOracao) : '') +
+                    '</div>' +
+                    '<div style="font-size:11px;color:var(--red);font-weight:500;margin-top:2px;">' +
+                      (info.lastDate
+                        ? escapeHTML(t('lastPresence')) + ': ' + formatDateBR(info.lastDate) + ' (' + escapeHTML(t('absenceDays', { n: info.daysSince })) + ')'
+                        : escapeHTML(t('absenceNoRecord')) + ' (' + escapeHTML(t('absenceDays', { n: info.daysSince })) + ')') +
+                    '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-action="open-profile" data-id="' + student.id + '">' + escapeHTML(t('profile')) + '</button>' +
+                '</div>'
+              ).join('') +
+            '</div>';
+
+        return (
+          '<div class="insights-grid">' +
+            '<div class="card card-body stack" style="gap:14px;">' +
+              '<div>' +
+                '<strong style="font-size:15px;color:var(--text);display:block;">' + escapeHTML(t('naipesTitle')) + '</strong>' +
+                '<span style="font-size:12px;color:var(--muted);">' + escapeHTML(t('naipesSub')) + '</span>' +
+              '</div>' +
+              '<div class="stack" style="gap:12px;">' + naipesRows + '</div>' +
+            '</div>' +
+            '<div class="card card-body stack" style="gap:14px;">' +
+              '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+                '<div>' +
+                  '<strong style="font-size:15px;color:var(--text);display:block;">' + escapeHTML(t('absenceAlertTitle')) + '</strong>' +
+                  '<span style="font-size:12px;color:var(--muted);">' + escapeHTML(t('absenceAlertSub')) + '</span>' +
+                '</div>' +
+                '<span class="badge ' + (absentStudents.length > 0 ? 'badge-red' : 'badge-green') + '">' + absentStudents.length + '</span>' +
+              '</div>' +
+              absenceHTML +
             '</div>' +
           '</div>'
         );
@@ -3301,6 +3516,9 @@
                 '</div>' +
               '</div>' +
             '</div>' +
+
+            /* Visão de Naipes + Alerta de Ausência (+30 dias) */
+            renderDashInsightsHTML(scopedActive) +
 
             /* Liderança (Ativos) com barra de pesquisa dedicada */
             '<div class="card card-body stack" style="gap:14px;">' +
@@ -3513,6 +3731,7 @@
             filtered.map(s => {
               const age = calculateAge(s.dataNascimento);
               const isMinor = age !== null && age < 18;
+              const absence = getAbsenceInfo(s);
               const th = getTheoryStats(s);
               const hy = getHymnStats(s);
               const statusClass = s.status === 'Ativo' ? 'badge-blue' : (s.status === 'Oficializado' ? 'badge-green' : 'badge-gray');
@@ -3533,6 +3752,7 @@
                     '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' +
                       '<span class="badge ' + statusClass + '">' + escapeHTML(translateStatus(s.status)) + '</span>' +
                       (isMinor ? '<span class="badge badge-amber">' + escapeHTML(t('minor')) + '</span>' : '') +
+                      (absence.isAbsent ? '<span class="badge badge-red">' + escapeHTML(t('absenceBadge', { n: absence.daysSince })) + '</span>' : '') +
                     '</div>' +
                   '</div>' +
 
