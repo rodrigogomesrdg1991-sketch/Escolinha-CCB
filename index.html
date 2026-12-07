@@ -3395,16 +3395,10 @@
 
       function renderInicio() {
         const today = getTodayISO();
-        const activeAll = appData.students.filter(s => s.status === 'Ativo');
         const scopedActive = getScopedActiveStudents();
         const officialCount = appData.students.filter(s => s.status === 'Oficializado').length;
         const todayAtt = appData.attendance.filter(a => a.date === today);
         const waitingExit = todayAtt.filter(a => !a.exitTime).length;
-
-        const byCountry = {};
-        activeAll.forEach(s => {
-          if (s.pais) byCountry[s.pais] = (byCountry[s.pais] || 0) + 1;
-        });
 
         const statesSet = new Set();
         const citiesSet = new Set();
@@ -3459,20 +3453,6 @@
                 '<div class="stat-value" style="color:var(--green);">' + officialCount + '</div>' +
                 '<div class="stat-hint">' + escapeHTML(t('kpiCompletedJourney')) + '</div>' +
               '</div>' +
-            '</div>' +
-
-            /* Faixa horizontal dos 12 países */
-            '<div class="country-strip">' +
-              '<button type="button" class="country-pill' + (!state.dashCountry ? ' active' : '') + '" data-action="dash-country" data-country="">' +
-                '<span>🌍 ' + escapeHTML(t('allCountries')) + '</span>' +
-                '<span class="country-pill-count">' + activeAll.length + '</span>' +
-              '</button>' +
-              COUNTRIES.map(c =>
-                '<button type="button" class="country-pill' + (state.dashCountry === c.name ? ' active' : '') + '" data-action="dash-country" data-country="' + escapeHTML(c.name) + '">' +
-                  '<span>' + c.flag + ' ' + escapeHTML(c.name) + '</span>' +
-                  '<span class="country-pill-count">' + (byCountry[c.name] || 0) + '</span>' +
-                '</button>'
-              ).join('') +
             '</div>' +
 
             /* Filtros em cascata por localidade */
