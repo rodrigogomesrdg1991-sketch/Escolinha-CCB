@@ -5382,16 +5382,9 @@
           exportStudentsCSV();
         } else if (action === 'close-modal') {
           closeAllModals();
-        } else if (action === 'open-backup') {
-          closeAllModals();
-          const inp = document.getElementById('backup-file-input');
-          if (inp) inp.value = '';
-          document.getElementById('modal-backup').classList.remove('hidden');
         } else if (action === 'install-pwa') {
           closeAllModals();
           handleInstallPWA();
-        } else if (action === 'export-backup') {
-          exportBackupJSON();
         } else if (action === 'gate-today') {
           state.gateDate = getTodayISO();
           renderApp();
@@ -5498,10 +5491,25 @@
           s.metodoLicoes = s.metodoLicoes.filter(l => l.id !== lid);
           saveStudentCloud(s);
           renderApp();
+        } else if (action === 'save-method-name') {
+          const s = getStudentById(state.selectedStudentId);
+          const inp = document.getElementById('prog-method-name');
+          if (s && inp) {
+            s.metodoNome = inp.value.trim();
+            clearTimeout(methodSaveTimer);
+            saveStudentCloud(s);
+            showToast(t('toastSaved'));
+          }
         } else if (action === 'toggle-lesson') {
           const s = getStudentById(state.selectedStudentId);
           if (!s) return;
           const lid = btn.getAttribute('data-lid');
+          const lesson = s.metodoLicoes.find(l => l.id === lid);
+          if (lesson) {
+            lesson.done = !lesson.done;
+            saveStudentCloud(s);
+            renderApp();
+          }
         } else if (action === 'bona-filter') {
           state.bonaFilter = btn.getAttribute('data-bf');
           renderApp();
