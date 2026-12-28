@@ -104,17 +104,6 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--navy);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -141,45 +130,16 @@
       background: rgba(118, 118, 128, 0.1);
       padding: 3px;
       border-radius: 980px;
+      flex-wrap: nowrap;
     }
 
     .desktop-nav button {
-      padding: 6px 16px;
+      padding: 6px 13px;
       border-radius: 980px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-soft);
       transition: all 0.2s ease;
-    }
-
-    .desktop-nav button:hover {
-      color: var(--text);
-    }
-
-    .desktop-nav button.active {
-      background: #ffffff;
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 980px;
-      font-size: 11px;
-      font-weight: 600;
-      background: #f5f5f7;
-      color: var(--text-soft);
-      border: 1px solid var(--border);
       white-space: nowrap;
     }
 
@@ -241,8 +201,8 @@
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px env(safe-area-inset-bottom, 8px);
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 8px);
     }
 
     .mobile-nav button {
@@ -1563,14 +1523,14 @@
           navHome: 'Início',
           navGate: 'Portaria',
           navStudents: 'Alunos',
+          navMusicians: 'Músicos / Organistas',
+          navMusiciansShort: 'Músicos',
           navProgress: 'Progresso',
           newStudent: 'Novo Aluno',
+          newMusician: 'Novo Músico / Organista',
           editStudent: 'Editar Aluno',
-          globalPanel: 'Painel Global',
-          globalSub: 'Resumo em tempo real ·',
-          openGateToday: 'Abrir Portaria de Hoje',
-          kpiActiveGlobal: 'Alunos Ativos',
-          kpiOfRegistered: 'de {n} cadastrados',
+          musiciansTitle: 'Músicos e Organistas',
+          musiciansSub: 'Oficializados e não oficializados que já fazem parte da orquestra',
           kpiPresentToday: 'Presentes Hoje',
           kpiGateReg: 'registrados na portaria',
           kpiWaitingExit: 'Aguardando Saída',
@@ -1713,7 +1673,10 @@
           toastGeneralPdfReady: 'Relatório Geral em PDF baixado!',
           toastCsvReady: 'Planilha Excel/CSV baixada!',
           naipesTitle: 'Visão de Naipes (Orquestra)',
-          naipesSub: 'Equilíbrio de alunos ativos por família',
+          naipesSub: 'Equilíbrio da orquestra por família (inclui organistas)',
+          naipesFilterAll: 'Geral',
+          naipesFilterOfficial: 'Oficializados',
+          naipesFilterNotOfficial: 'Não oficializados',
           absenceAlertTitle: 'Alerta de Ausência (+30 dias)',
           absenceAlertSub: 'Ativos sem presença registrada há mais de 30 dias',
           absenceAllGood: 'Todos os alunos ativos estão com a frequência em dia!',
@@ -1735,14 +1698,14 @@
           navHome: 'Inicio',
           navGate: 'Portería',
           navStudents: 'Alumnos',
+          navMusicians: 'Músicos / Organistas',
+          navMusiciansShort: 'Músicos',
           navProgress: 'Progreso',
           newStudent: 'Nuevo Alumno',
+          newMusician: 'Nuevo Músico / Organista',
           editStudent: 'Editar Alumno',
-          globalPanel: 'Panel Global',
-          globalSub: 'Resumen en tiempo real ·',
-          openGateToday: 'Abrir Portería de Hoy',
-          kpiActiveGlobal: 'Alumnos Activos',
-          kpiOfRegistered: 'de {n} registrados',
+          musiciansTitle: 'Músicos y Organistas',
+          musiciansSub: 'Oficializados y no oficializados que ya forman parte de la orquesta',
           kpiPresentToday: 'Presentes Hoy',
           kpiGateReg: 'registrados en portería',
           kpiWaitingExit: 'Esperando Salida',
@@ -1879,7 +1842,10 @@
           toastGeneralPdfReady: '¡Informe General en PDF descargado!',
           toastCsvReady: '¡Planilla Excel/CSV descargada!',
           naipesTitle: 'Visión por Familias (Orquesta)',
-          naipesSub: 'Equilibrio de alumnos activos por familia',
+          naipesSub: 'Equilibrio de la orquesta por familia (incluye organistas)',
+          naipesFilterAll: 'General',
+          naipesFilterOfficial: 'Oficializados',
+          naipesFilterNotOfficial: 'No oficializados',
           absenceAlertTitle: 'Alerta de Ausencia (+30 días)',
           absenceAlertSub: 'Activos sin asistencia registrada hace más de 30 días',
           absenceAllGood: '¡Todos los alumnos activos tienen asistencia al día!',
@@ -2408,7 +2374,10 @@
           toastGeneralPdfReady: 'General PDF Report downloaded!',
           toastCsvReady: 'Excel/CSV Spreadsheet downloaded!',
           naipesTitle: 'Orchestra Sections',
-          naipesSub: 'Active student balance by instrument family',
+          naipesSub: 'Orchestra balance by section (includes organists)',
+          naipesFilterAll: 'All',
+          naipesFilterOfficial: 'Officialized',
+          naipesFilterNotOfficial: 'Not officialized',
           absenceAlertTitle: 'Absence Alert (30+ days)',
           absenceAlertSub: 'Active students with no check-in for over 30 days',
           absenceAllGood: 'All active students have recent attendance!',
@@ -3096,6 +3065,7 @@
         dashCity: '',
         dashHouse: '',
         dashSearch: '',
+        dashNaipeFilter: 'geral',
         gateDate: getTodayISO(),
         gateSearch: '',
         gateCountry: '',
@@ -3109,6 +3079,12 @@
         studentsState: '',
         studentsCity: '',
         studentsHouse: '',
+        musiciansSearch: '',
+        musiciansStatus: 'Todos',
+        musiciansCountry: '',
+        musiciansState: '',
+        musiciansCity: '',
+        musiciansHouse: '',
         selectedStudentId: appData.students[0] ? appData.students[0].id : '',
         progressSubTab: 'teoria',
         bonaFilter: 'todos',
@@ -3299,11 +3275,19 @@
           {
             id: 'alunos',
             label: t('navStudents'),
+            mobileLabel: t('navStudents'),
             icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'
+          },
+          {
+            id: 'musicos',
+            label: t('navMusiciansShort'),
+            mobileLabel: t('navMusiciansShort'),
+            icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>'
           },
           {
             id: 'progresso',
             label: t('navProgress'),
+            mobileLabel: t('navProgress'),
             icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>'
           }
         ];
@@ -3364,7 +3348,19 @@
       }
 
       function renderDashInsightsHTML(scopedActive) {
-        /* 1. Visão de Naipes (Equilíbrio da Orquestra) */
+        /* 1. Visão de Naipes (Equilíbrio da Orquestra: Geral, Oficializados e Não Oficializados) */
+        const scopedAll = getScopedAllStudents();
+        const naipeFilter = state.dashNaipeFilter || 'geral';
+        const naipeSource = naipeFilter === 'oficializados'
+          ? scopedAll.filter(s => s.status === 'Oficializado')
+          : (naipeFilter === 'nao_oficializados'
+            ? scopedAll.filter(s => s.status !== 'Oficializado')
+            : scopedAll);
+
+        const countAll = scopedAll.length;
+        const countOff = scopedAll.filter(s => s.status === 'Oficializado').length;
+        const countNotOff = countAll - countOff;
+
         const naipesMeta = [
           { key: 'Cordas', color: '#0071e3' },
           { key: 'Madeiras', color: '#34c759' },
@@ -3374,19 +3370,19 @@
         ];
         const byNaipe = {};
         naipesMeta.forEach(n => { byNaipe[n.key] = { total: 0, instruments: {} }; });
-        scopedActive.forEach(s => {
+        naipeSource.forEach(s => {
           const k = getInstrumentNaipe(s.instrumento);
           const inst = (s.instrumento || '—').trim();
           byNaipe[k].total += 1;
           byNaipe[k].instruments[inst] = (byNaipe[k].instruments[inst] || 0) + 1;
         });
 
-        const totalActive = scopedActive.length;
+        const totalInFilter = naipeSource.length;
         const naipesRows = naipesMeta
           .filter(n => n.key !== 'Outros' || byNaipe.Outros.total > 0)
           .map(n => {
             const info = byNaipe[n.key];
-            const pct = totalActive ? Math.round((info.total / totalActive) * 100) : 0;
+            const pct = totalInFilter ? Math.round((info.total / totalInFilter) * 100) : 0;
             const det = Object.entries(info.instruments)
               .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
               .map(([inst, qty]) => inst + ' (' + qty + ')')
@@ -3437,9 +3433,17 @@
         return (
           '<div class="insights-grid">' +
             '<div class="card card-body stack" style="gap:14px;">' +
-              '<div>' +
-                '<strong style="font-size:15px;color:var(--text);display:block;">' + escapeHTML(t('naipesTitle')) + '</strong>' +
-                '<span style="font-size:12px;color:var(--muted);">' + escapeHTML(t('naipesSub')) + '</span>' +
+              '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<div>' +
+                  '<strong style="font-size:15px;color:var(--text);display:block;">' + escapeHTML(t('naipesTitle')) + '</strong>' +
+                  '<span style="font-size:12px;color:var(--muted);">' + escapeHTML(t('naipesSub')) + '</span>' +
+                '</div>' +
+                '<span class="badge badge-blue">' + totalInFilter + '</span>' +
+              '</div>' +
+              '<div class="filter-pills">' +
+                '<button type="button" class="pill' + (naipeFilter === 'geral' ? ' active' : '') + '" data-action="dash-naipe-filter" data-nf="geral">' + escapeHTML(t('naipesFilterAll')) + ' (' + countAll + ')</button>' +
+                '<button type="button" class="pill' + (naipeFilter === 'oficializados' ? ' active' : '') + '" data-action="dash-naipe-filter" data-nf="oficializados">' + escapeHTML(t('naipesFilterOfficial')) + ' (' + countOff + ')</button>' +
+                '<button type="button" class="pill' + (naipeFilter === 'nao_oficializados' ? ' active' : '') + '" data-action="dash-naipe-filter" data-nf="nao_oficializados">' + escapeHTML(t('naipesFilterNotOfficial')) + ' (' + countNotOff + ')</button>' +
               '</div>' +
               '<div class="stack" style="gap:12px;">' + naipesRows + '</div>' +
             '</div>' +
@@ -4025,255 +4029,100 @@
       }
 
       /* =========================================================
-         9. RENDERIZAÇÃO: ABA PROGRESSO MUSICAL
+         8B. RENDERIZAÇÃO: ABA MÚSICOS / ORGANISTAS
       ========================================================== */
-      function renderHymnGridHTML(student) {
-        if (!student) return '';
-        const qNum = state.hymnSearch.trim();
-        const buttons = [];
-        for (let n = 1; n <= 480; n++) {
-          const stVal = (student.hinos && student.hinos[n]) || 0;
-          if (state.hymnFilter === 'aprovados' && stVal !== 2) continue;
-          if (state.hymnFilter === 'estudo' && stVal !== 1) continue;
-          if (state.hymnFilter === 'nao' && stVal !== 0) continue;
-          if (qNum && !String(n).includes(qNum)) continue;
-          buttons.push(
-            '<button type="button" class="hymn-btn st-' + stVal + '" data-action="cycle-hymn" data-hymn="' + n + '">' + n + '</button>'
+      function renderMusiciansListHTML() {
+        const q = state.musiciansSearch.trim().toLowerCase();
+        const filtered = appData.students.filter(s => {
+          if (state.musiciansStatus === 'Oficializado' && s.status !== 'Oficializado') return false;
+          if (state.musiciansStatus === 'NaoOficializado' && s.status === 'Oficializado') return false;
+          if (state.musiciansCountry && s.pais !== state.musiciansCountry) return false;
+          if (state.musiciansState && s.estadoProvincia !== state.musiciansState) return false;
+          if (state.musiciansCity && s.cidade !== state.musiciansCity) return false;
+          if (state.musiciansHouse && s.casaOracao !== state.musiciansHouse) return false;
+          if (!q) return true;
+          return (
+            s.nome.toLowerCase().includes(q) ||
+            s.instrumento.toLowerCase().includes(q) ||
+            s.casaOracao.toLowerCase().includes(q) ||
+            s.instrutor.toLowerCase().includes(q)
           );
-        }
-        return buttons.length
-          ? buttons.join('')
-          : '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:16px;">' + escapeHTML(t('noRecords')) + '</div>';
-      }
+        });
 
-      function renderBonaGridHTML(student) {
-        if (!student) return '';
-        const qNum = state.bonaSearch.trim();
-        const buttons = [];
-        for (let n = 1; n <= 110; n++) {
-          const stVal = (student.bona && student.bona[n]) || 0;
-          if (state.bonaFilter === 'aprovados' && stVal !== 2) continue;
-          if (state.bonaFilter === 'estudo' && stVal !== 1) continue;
-          if (state.bonaFilter === 'nao' && stVal !== 0) continue;
-          if (qNum && !String(n).includes(qNum)) continue;
-          buttons.push(
-            '<button type="button" class="hymn-btn st-' + stVal + '" data-action="cycle-bona" data-bona="' + n + '">' + n + '</button>'
-          );
-        }
-        return buttons.length
-          ? buttons.join('')
-          : '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:16px;">' + escapeHTML(t('noRecords')) + '</div>';
-      }
-
-      function renderProgresso() {
-        let student = getStudentById(state.selectedStudentId);
-        if (!student && appData.students.length) {
-          student = appData.students[0];
-          state.selectedStudentId = student.id;
-        }
-
-        if (!student) {
+        if (filtered.length === 0) {
           return '<div class="card card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>';
         }
 
-        const th = getTheoryStats(student);
-        const bn = getBonaStats(student);
-        const hy = getHymnStats(student);
-        let subContent = '';
-
-        if (state.progressSubTab === 'teoria') {
-          const isMSA = th.type === 'MSA';
-          const map = isMSA ? student.msa : student.mts;
-          const items = [];
-          for (let i = 1; i <= th.total; i++) {
-            const doneDate = map[i] || '';
-            const label = (isMSA ? t('phase') : t('module')) + ' ' + i;
-            items.push(
-              '<button type="button" class="theory-item' + (doneDate ? ' done' : '') + '" data-action="toggle-theory" data-num="' + i + '">' +
-                '<div style="display:flex;align-items:center;gap:10px;">' +
-                  '<div class="check-circle">' + (doneDate ? '✓' : '') + '</div>' +
-                  '<div>' +
-                    '<div style="font-weight:600;font-size:14px;color:var(--text);">' + escapeHTML(label) + '</div>' +
-                    '<div style="font-size:11px;color:var(--muted);">' + (doneDate ? formatDateBR(doneDate) : '—') + '</div>' +
-                  '</div>' +
-                '</div>' +
-              '</button>'
-            );
-          }
-
-          subContent =
-            '<div class="card card-body stack">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
-                '<div class="subtabs">' +
-                  '<button type="button" class="subtab' + (isMSA ? ' active' : '') + '" data-action="set-theory-type" data-tt="MSA">MSA (16)</button>' +
-                  '<button type="button" class="subtab' + (!isMSA ? ' active' : '') + '" data-action="set-theory-type" data-tt="MTS">MTS (12)</button>' +
-                '</div>' +
-                '<div style="font-size:13px;font-weight:600;color:var(--blue);">' + th.done + ' / ' + th.total + ' (' + th.pct + '% ' + escapeHTML(t('completed')) + ')</div>' +
-              '</div>' +
-              '<div class="progress-track"><div class="progress-fill" style="width:' + th.pct + '%;"></div></div>' +
-              '<div class="theory-grid">' + items.join('') + '</div>' +
-            '</div>';
-        } else if (state.progressSubTab === 'bona') {
-          subContent =
-            '<div class="card card-body stack">' +
-              '<div>' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px;">' +
-                  '<div style="display:flex;gap:14px;flex-wrap:wrap;">' +
-                    '<span style="color:#059669;">● ' + escapeHTML(t('approved')) + ': ' + bn.approved + '/110</span>' +
-                    '<span style="color:#b45309;">● ' + escapeHTML(t('studying')) + ': ' + bn.studying + '</span>' +
-                    '<span style="color:var(--muted);">● ' + escapeHTML(t('notStudied')) + ': ' + bn.notStudied + '</span>' +
-                  '</div>' +
-                  '<span style="color:#059669;">' + bn.pct + '%</span>' +
-                '</div>' +
-                '<div class="progress-track"><div class="progress-fill" style="width:' + bn.pct + '%;background:#059669;"></div></div>' +
-                '<div style="font-size:12px;color:var(--muted);margin-top:6px;">' + escapeHTML(t('bonaHint')) + '</div>' +
-              '</div>' +
-
-              '<div class="filter-bar" style="margin-bottom:0;">' +
-                '<div style="width:140px;">' +
-                  '<input type="number" min="1" max="110" id="bona-search" class="input" value="' + escapeHTML(state.bonaSearch) + '" placeholder="' + escapeHTML(t('bonaNumber')) + '" />' +
-                '</div>' +
-                '<div class="filter-pills">' +
-                  '<button type="button" class="pill' + (state.bonaFilter === 'todos' ? ' active' : '') + '" data-action="bona-filter" data-bf="todos">' + escapeHTML(t('all')) + ' (110)</button>' +
-                  '<button type="button" class="pill' + (state.bonaFilter === 'aprovados' ? ' active' : '') + '" data-action="bona-filter" data-bf="aprovados">' + escapeHTML(t('approved')) + ' (' + bn.approved + ')</button>' +
-                  '<button type="button" class="pill' + (state.bonaFilter === 'estudo' ? ' active' : '') + '" data-action="bona-filter" data-bf="estudo">' + escapeHTML(t('studying')) + ' (' + bn.studying + ')</button>' +
-                  '<button type="button" class="pill' + (state.bonaFilter === 'nao' ? ' active' : '') + '" data-action="bona-filter" data-bf="nao">' + escapeHTML(t('notStudied')) + ' (' + bn.notStudied + ')</button>' +
-                '</div>' +
-              '</div>' +
-
-              '<div class="hymn-grid" id="bona-grid-container">' +
-                renderBonaGridHTML(student) +
-              '</div>' +
-            '</div>';
-        } else if (state.progressSubTab === 'metodo') {
-          const doneLessonsCount = student.metodoLicoes.filter(l => Boolean(l.done)).length;
-          subContent =
-            '<div class="stack" style="gap:16px;">' +
-              /* Card 1: Nome do Método + Botão Salvar */
-              '<div class="card card-body">' +
-                '<label class="label" for="prog-method-name">' + escapeHTML(t('tabMethod')) + ' (' + escapeHTML(student.instrumento) + ')</label>' +
-                '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
-                  '<input type="text" id="prog-method-name" class="input" style="flex:1;min-width:200px;" value="' + escapeHTML(student.metodoNome) + '" placeholder="' + escapeHTML(t('methodPlaceholder')) + '" />' +
-                  '<button type="button" class="btn btn-primary" data-action="save-method-name">' + escapeHTML(t('saveBtn')) + '</button>' +
-                '</div>' +
-              '</div>' +
-
-              /* Card 2: Adicionar Lição / Página com Data e Observação */
-              '<div class="card card-body">' +
-                '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;">' + escapeHTML(t('addLessonTitle')) + '</div>' +
-                '<form id="form-add-lesson" class="form-grid">' +
-                  '<div>' +
-                    '<label class="label" for="new-lesson-title">' + escapeHTML(t('lessonName')) + ' *</label>' +
-                    '<input type="text" id="new-lesson-title" class="input" required placeholder="Ex: Lição 15 / Pág. 22" />' +
-                  '</div>' +
-                  '<div>' +
-                    '<label class="label" for="new-lesson-date">' + escapeHTML(t('dateLabel')) + '</label>' +
-                    '<input type="date" id="new-lesson-date" class="input" value="' + getTodayISO() + '" />' +
-                  '</div>' +
-                  '<div class="span-2">' +
-                    '<label class="label" for="new-lesson-obs">' + escapeHTML(t('lessonObs')) + '</label>' +
-                    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
-                      '<input type="text" id="new-lesson-obs" class="input" style="flex:1;min-width:200px;" placeholder="Ex: Boa postura de arco / Atenção à afinação" />' +
-                      '<button type="submit" class="btn btn-primary">+ ' + escapeHTML(t('addBtn')) + '</button>' +
+        return (
+          '<div class="students-grid">' +
+            filtered.map(s => {
+              const isOff = s.status === 'Oficializado';
+              const isOrg = (s.instrumento || '').toLowerCase().includes('órgão') || (s.instrumento || '').toLowerCase().includes('orgao');
+              return (
+                '<div class="card card-body" style="display:flex;flex-direction:column;gap:12px;">' +
+                  '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
+                    '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+                      '<div class="avatar" style="' + (isOrg ? 'background:#f5f0ff;color:#af52de;' : '') + '">' + escapeHTML(s.nome.charAt(0).toUpperCase()) + '</div>' +
+                      '<div style="min-width:0;">' +
+                        '<div style="font-weight:600;color:var(--text);font-size:15px;">' + escapeHTML(s.nome) + '</div>' +
+                        '<div style="font-size:12px;color:var(--muted);">' +
+                          getCountryFlag(s.pais) + ' ' + escapeHTML(s.instrumento) +
+                          (isOrg ? ' · Organista' : '') +
+                        '</div>' +
+                      '</div>' +
                     '</div>' +
+                    '<span class="badge ' + (isOff ? 'badge-green' : 'badge-amber') + '">' +
+                      escapeHTML(isOff ? t('statusOfficial') : t('naipesFilterNotOfficial')) +
+                    '</span>' +
                   '</div>' +
-                '</form>' +
-              '</div>' +
-
-              /* Card 3: Lições Registradas com Checkbox para marcar concluída */
-              '<div class="card">' +
-                '<div class="card-header">' +
-                  '<strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);">' +
-                    escapeHTML(t('registeredLessons')) + ' (' + student.metodoLicoes.length + ')' +
-                  '</strong>' +
-                  (student.metodoLicoes.length > 0
-                    ? '<span class="badge badge-green">' + doneLessonsCount + '/' + student.metodoLicoes.length + ' ' + escapeHTML(t('completed')) + '</span>'
-                    : '') +
-                '</div>' +
-                '<div>' +
-                  (student.metodoLicoes.length === 0
-                    ? '<div class="card-body" style="text-align:center;color:var(--muted);">' + escapeHTML(t('noRecords')) + '</div>'
-                    : student.metodoLicoes.slice().reverse().map(l =>
-                        '<div class="lesson-row' + (l.done ? ' done' : '') + '">' +
-                          '<label class="lesson-check-wrap">' +
-                            '<input type="checkbox" class="lesson-checkbox" data-action="toggle-lesson" data-lid="' + l.id + '"' + (l.done ? ' checked' : '') + ' />' +
-                            '<div style="min-width:0;">' +
-                              '<div class="lesson-title" style="font-weight:600;font-size:14px;color:var(--text);">' + escapeHTML(l.titulo) + '</div>' +
-                              '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' +
-                                formatDateBR(l.data) + (l.obs ? ' • ' + escapeHTML(l.obs) : '') +
-                              '</div>' +
-                            '</div>' +
-                          '</label>' +
-                          '<button type="button" class="btn btn-danger-text btn-sm" data-action="del-lesson" data-lid="' + l.id + '">' + escapeHTML(t('removeBtn')) + '</button>' +
-                        '</div>'
-                      ).join('')) +
-                '</div>' +
-              '</div>' +
-            '</div>';
-        } else {
-          subContent =
-            '<div class="card card-body stack">' +
-              '<div>' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px;">' +
-                  '<div style="display:flex;gap:14px;flex-wrap:wrap;">' +
-                    '<span style="color:#059669;">● ' + escapeHTML(t('approved')) + ': ' + hy.approved + '/480</span>' +
-                    '<span style="color:#b45309;">● ' + escapeHTML(t('studying')) + ': ' + hy.studying + '</span>' +
-                    '<span style="color:var(--muted);">● ' + escapeHTML(t('notStudied')) + ': ' + hy.notStudied + '</span>' +
+                  '<div style="font-size:12px;color:var(--text-soft);display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f5f5f7;padding:12px;border-radius:12px;">' +
+                    '<div><strong>' + escapeHTML(t('prayerHouse')) + ':</strong> ' + escapeHTML(s.casaOracao || '—') + '</div>' +
+                    '<div><strong>' + escapeHTML(t('dtOfficial')) + ':</strong> ' + formatDateBR(s.dataOficializacao) + '</div>' +
                   '</div>' +
-                  '<span style="color:#059669;">' + hy.pct + '%</span>' +
-                '</div>' +
-                '<div class="progress-track"><div class="progress-fill" style="width:' + hy.pct + '%;background:#059669;"></div></div>' +
-                '<div style="font-size:12px;color:var(--muted);margin-top:6px;">' + escapeHTML(t('hymnHint')) + '</div>' +
-              '</div>' +
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-action="open-profile" data-id="' + s.id + '">' + escapeHTML(t('viewProfile')) + '</button>' +
+                    '<button type="button" class="btn btn-navy btn-sm" data-action="gen-pdf" data-id="' + s.id + '">' + escapeHTML(t('pdf')) + '</button>' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-action="edit-student" data-id="' + s.id + '">' + escapeHTML(t('edit')) + '</button>' +
+                    '<button type="button" class="btn btn-danger-text btn-sm" data-action="ask-delete" data-id="' + s.id + '">' + escapeHTML(t('del')) + '</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>'
+        );
+      }
 
-              '<div class="filter-bar" style="margin-bottom:0;">' +
-                '<div style="width:140px;">' +
-                  '<input type="number" min="1" max="480" id="hymn-search" class="input" value="' + escapeHTML(state.hymnSearch) + '" placeholder="' + escapeHTML(t('hymnNumber')) + '" />' +
-                '</div>' +
-                '<div class="filter-pills">' +
-                  '<button type="button" class="pill' + (state.hymnFilter === 'todos' ? ' active' : '') + '" data-action="hymn-filter" data-hf="todos">' + escapeHTML(t('all')) + ' (480)</button>' +
-                  '<button type="button" class="pill' + (state.hymnFilter === 'aprovados' ? ' active' : '') + '" data-action="hymn-filter" data-hf="aprovados">' + escapeHTML(t('approved')) + ' (' + hy.approved + ')</button>' +
-                  '<button type="button" class="pill' + (state.hymnFilter === 'estudo' ? ' active' : '') + '" data-action="hymn-filter" data-hf="estudo">' + escapeHTML(t('studying')) + ' (' + hy.studying + ')</button>' +
-                  '<button type="button" class="pill' + (state.hymnFilter === 'nao' ? ' active' : '') + '" data-action="hymn-filter" data-hf="nao">' + escapeHTML(t('notStudied')) + ' (' + hy.notStudied + ')</button>' +
-                '</div>' +
-              '</div>' +
-
-              '<div class="hymn-grid" id="hymn-grid-container">' +
-                renderHymnGridHTML(student) +
-              '</div>' +
-            '</div>';
-        }
+      function renderMusicos() {
+        const searchIconSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+        const countAll = appData.students.length;
+        const countOff = appData.students.filter(s => s.status === 'Oficializado').length;
+        const countNotOff = countAll - countOff;
 
         return (
           '<div class="stack">' +
             '<div class="section-top">' +
               '<div>' +
-                '<h1 class="page-title">' + escapeHTML(t('progressTitle')) + '</h1>' +
-                '<p class="page-sub">' + escapeHTML(t('progressSub')) + '</p>' +
+                '<h1 class="page-title">' + escapeHTML(t('musiciansTitle')) + '</h1>' +
+                '<p class="page-sub">' + escapeHTML(t('musiciansSub')) + '</p>' +
               '</div>' +
-              '<button type="button" class="btn btn-navy" data-action="gen-pdf" data-id="' + student.id + '">' + escapeHTML(t('downloadPdf')) + '</button>' +
+              '<button type="button" class="btn btn-primary" data-action="new-student">+ ' + escapeHTML(t('newMusician')) + '</button>' +
             '</div>' +
-
-            '<div class="card card-body" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
-              '<div style="flex:1;min-width:220px;">' +
-                '<label class="label" for="prog-student-select">' + escapeHTML(t('selectStudent')) + '</label>' +
-                '<select id="prog-student-select" class="select">' +
-                  appData.students.map(s =>
-                    '<option value="' + s.id + '"' + (s.id === student.id ? ' selected' : '') + '>' +
-                      getCountryFlag(s.pais) + ' ' + escapeHTML(s.nome) + ' — ' + escapeHTML(s.instrumento) +
-                    '</option>'
-                  ).join('') +
-                '</select>' +
+            '<div class="card card-body">' +
+              '<div class="filter-bar">' +
+                '<div class="apple-search" style="flex:1;min-width:220px;">' +
+                  searchIconSVG +
+                  '<input type="search" id="mus-search" value="' + escapeHTML(state.musiciansSearch) + '" placeholder="' + escapeHTML(t('searchPlaceholder')) + '" />' +
+                '</div>' +
               '</div>' +
-              '<div class="subtabs">' +
-                '<button type="button" class="subtab' + (state.progressSubTab === 'teoria' ? ' active' : '') + '" data-action="prog-subtab" data-sub="teoria">' + escapeHTML(t('tabTheory')) + '</button>' +
-                '<button type="button" class="subtab' + (state.progressSubTab === 'bona' ? ' active' : '') + '" data-action="prog-subtab" data-sub="bona">' + escapeHTML(t('tabBona')) + '</button>' +
-                '<button type="button" class="subtab' + (state.progressSubTab === 'metodo' ? ' active' : '') + '" data-action="prog-subtab" data-sub="metodo">' + escapeHTML(t('tabMethod')) + '</button>' +
-                '<button type="button" class="subtab' + (state.progressSubTab === 'hinos' ? ' active' : '') + '" data-action="prog-subtab" data-sub="hinos">' + escapeHTML(t('tabHymns')) + '</button>' +
+              '<div class="filter-pills">' +
+                '<button type="button" class="pill' + (state.musiciansStatus === 'Todos' ? ' active' : '') + '" data-action="mus-status" data-status="Todos">' + escapeHTML(t('naipesFilterAll')) + ' (' + countAll + ')</button>' +
+                '<button type="button" class="pill' + (state.musiciansStatus === 'Oficializado' ? ' active' : '') + '" data-action="mus-status" data-status="Oficializado">' + escapeHTML(t('naipesFilterOfficial')) + ' (' + countOff + ')</button>' +
+                '<button type="button" class="pill' + (state.musiciansStatus === 'NaoOficializado' ? ' active' : '') + '" data-action="mus-status" data-status="NaoOficializado">' + escapeHTML(t('naipesFilterNotOfficial')) + ' (' + countNotOff + ')</button>' +
               '</div>' +
             '</div>' +
-
-            subContent +
+            '<div id="mus-list-container">' +
+              renderMusiciansListHTML() +
+            '</div>' +
           '</div>'
         );
       }
@@ -4284,6 +4133,7 @@
         if (state.tab === 'inicio') root.innerHTML = renderInicio();
         else if (state.tab === 'portaria') root.innerHTML = renderPortaria();
         else if (state.tab === 'alunos') root.innerHTML = renderAlunos();
+        else if (state.tab === 'musicos') root.innerHTML = renderMusicos();
         else if (state.tab === 'progresso') root.innerHTML = renderProgresso();
       }
 
@@ -5409,8 +5259,14 @@
           state.dashCity = '';
           state.dashHouse = '';
           renderApp();
+        } else if (action === 'dash-naipe-filter') {
+          state.dashNaipeFilter = btn.getAttribute('data-nf') || 'geral';
+          renderApp();
         } else if (action === 'stu-status') {
           state.studentsStatus = btn.getAttribute('data-status');
+          renderApp();
+        } else if (action === 'mus-status') {
+          state.musiciansStatus = btn.getAttribute('data-status');
           renderApp();
         } else if (action === 'stu-clear') {
           state.studentsCountry = '';
@@ -5727,6 +5583,12 @@
           state.studentsSearch = e.target.value;
           const box = document.getElementById('stu-list-container');
           if (box) box.innerHTML = renderStudentsListHTML();
+          return;
+        }
+        if (id === 'mus-search') {
+          state.musiciansSearch = e.target.value;
+          const box = document.getElementById('mus-list-container');
+          if (box) box.innerHTML = renderMusiciansListHTML();
           return;
         }
         if (id === 'gate-search') {
